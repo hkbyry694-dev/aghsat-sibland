@@ -114,7 +114,26 @@ td input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:6p
  body.printing,body.printing html{background:#fff}body.printing #app{height:auto;overflow:visible;display:block}body.printing .rp-print{position:static;display:block;background:#fff;color:#000}body.printing .rp-print .body{overflow:visible;padding:0 8px}body.printing .rp-print .top{background:#fff;color:#000;border-radius:0}
  body.printing .rp-print .card,body.printing .rp-print .sum div{background:#fff;border:1px solid #ccc}}
 .err{color:var(--red);font-size:12.5px;margin-top:4px}
-
+@page{size:A4;margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+ body.printing{--bg:#fff;--card:#fff;--fg:#14183a;--tx:#14183a;--muted:#666b85;--mut:#666b85;--line:#d9dbe6;--bd:#d9dbe6;--soft:#eef0fa;--red:#c0222b;--green:#17803d;--amber:#a55a00;--red-soft:#fdeaea;--green-soft:#e6f6ec;--amber-soft:#fff3dd}
+ body.printing .btbar,body.printing .toast,body.printing #toast,body.printing .fab,body.printing .tabs,body.printing #app>.top,body.printing #app>.body,body.printing .pg:not(.rp-print){display:none!important}
+ body.printing #app{display:block!important;height:auto!important;max-width:none!important;width:100%!important;margin:0!important;overflow:visible!important;position:static!important}
+ body.printing .rp-print .body,body.printing .rp-print>*{max-width:none!important}
+ body.printing .rp-print{position:static!important;inset:auto!important;height:auto!important;overflow:visible!important;transform:none!important;animation:none!important;opacity:1!important;display:block!important;background:#fff!important}
+ body.printing .rp-print .body{position:static!important;height:auto!important;overflow:visible!important;padding:0!important}
+ body.printing .rp-print .top{position:static!important;height:auto!important;padding:14px 22px!important;background:#fff!important;color:#14183a!important;border-radius:0!important;box-shadow:none!important}
+ body.printing .rp-print #rp-f{display:none!important}
+ body.printing .rp-print #invh{width:auto!important;height:auto!important;overflow:visible!important}
+ body.printing .rp-print .invw{transform:none!important;width:794px!important;margin:0 auto}
+ body.printing .rp-print .inv{margin:0 auto}
+ body.printing .rp-print .sec,body.printing .rp-print .sig,body.printing .rp-print tr,body.printing .rp-print .ft{break-inside:avoid;page-break-inside:avoid}
+ body.printing .rp-print .card{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}
+ body.printing .rp-print table{width:100%}
+ body.printing .rp-print #rp-o{padding:0 18px 18px!important}
+}
 /* ===== v11: هم‌سبک دفتر فروش، ریزتر ===== */
 .top{padding:max(12px,env(safe-area-inset-top,0px)) 14px 12px;border-radius:0 0 22px 22px;gap:8px}
 .top h1{font-size:17px}
@@ -1063,7 +1082,7 @@ function rpOpen(id){
   el.querySelector('[data-a="rp-csv"]').onclick=()=>{const q=v=>'"'+toLat(String(v)).replace(/"/g,'""')+'"';let out=[r.t+' — '+jfmt(todayIso())];last.sum.forEach(([l,v])=>out.push(q(l)+','+q(v)));
    last.tables.forEach(t=>{out.push('');if(t.title)out.push(q(t.title));out.push(t.cols.map(q).join(','));t.rows.forEach(rw=>out.push(rw.map(q).join(',')))});
    const bl=new Blob(['﻿'+out.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='report-'+r.id+'-'+todayIso()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-  el.querySelector('[data-a="rp-print"]').onclick=()=>{el.classList.add('rp-print');document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>{document.body.classList.remove('printing');el.classList.remove('rp-print')},500)},50)}})}
+  el.querySelector('[data-a="rp-print"]').onclick=()=>doPrint(el)})}
 
 /* ----- فاکتور و قرارداد ----- */
 const INV_CSS=`.inv{width:794px;background:#fff;color:#14183a;font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px;line-height:1.7;direction:rtl;padding:34px 38px;box-sizing:border-box;position:relative}
@@ -1086,7 +1105,7 @@ function penText(pc){if(!pc||pc.mode==='none')return'';const v=pc.mode==='pct'||
  return 'جریمهٔ دیرکرد: '+m+(pc.grace?' — مهلت بدون جریمه '+fa(pc.grace)+' روز':'')+(pc.cap?' — سقف جریمهٔ هر قسط '+money(pc.cap):'')+'.'}
 function instTable(c){const rows=c.inst.map(i=>`<tr><td>${fa(i.n)}</td><td>${jfmt(i.due)}</td><td>${money(i.amt)}</td></tr>`);
  const th='<thead><tr><th>قسط</th><th>سررسید</th><th>مبلغ</th></tr></thead>';
- if(rows.length>12){const h=Math.ceil(rows.length/2);return`<div class="g2"><table>${th}<tbody>${rows.slice(0,h).join('')}</tbody></table><table>${th}<tbody>${rows.slice(h).join('')}</tbody></table></div>`}
+ if(rows.length>10){const h=Math.ceil(rows.length/2);return`<div class="g2"><table>${th}<tbody>${rows.slice(0,h).join('')}</tbody></table><table>${th}<tbody>${rows.slice(h).join('')}</tbody></table></div>`}
  return`<table>${th}<tbody>${rows.join('')}</tbody></table>`}
 function bizHead(title,no,date){const S=DB.set;return`<div class="hd">${S.logo?`<img class="logo" src="${S.logo}">`:`<div class="logo">${esc((S.biz||'ا')[0])}</div>`}<div class="bn"><b>${esc(S.biz)}</b>${S.bizPhone?`<span>تلفن: ${fa(esc(S.bizPhone))}</span>`:''}${S.bizAddr?`<span>${esc(S.bizAddr)}</span>`:''}</div><div class="meta"><span class="tt">${title}</span><div>شمارهٔ: ${fa(no)}</div><div>تاریخ: ${jlong(date)}</div></div></div>`}
 function invHTML(c){const cu=DB.cust.find(x=>x.id===c.custId)||{};recompute(c);
@@ -1107,17 +1126,22 @@ function contractHTML(c){const cu=DB.cust.find(x=>x.id===c.custId)||{};recompute
  const v={'شمارهٔ قرارداد':fa(c.no),'تاریخ':jlong(c.start),'شرکت':DB.set.biz,'خریدار':cu.name,'کدملی':fa(cu.nid||''),'موبایل':fa(cu.mobile||''),'کالا':c.item.type+' '+c.item.name+(c.item.imei?' (IMEI '+fa(c.item.imei)+')':''),'قیمت نقدی':money(c.cash),'پیش‌پرداخت':money(c.down||0),'سود':money(c.profit),'جمع':money(c.total),'تعداد اقساط':fa(c.inst.length),'مبلغ قسط':money(c.inst[0]?c.inst[0].amt:0)};
  const txt=DB.set.ctpl.replace(/\{([^}]+)\}/g,(m,k)=>k in v?v[k]:m);
  return`<div class="inv">${bizHead('قرارداد فروش',c.no,c.start)}<div class="sec ctext">${esc(txt)}</div>${c.sale==='cash'?'':`<div class="sec"><h3>جدول اقساط</h3>${instTable(c)}</div>`}<div class="sig"><div>امضا و مهر فروشنده</div><div>امضای خریدار</div></div></div>`}
+function doPrint(el){let done=0;const end=()=>{if(done)return;done=1;document.body.classList.remove('printing');el.classList.remove('rp-print');window.removeEventListener('afterprint',end)};
+ el.classList.add('rp-print');document.body.classList.add('printing');window.addEventListener('afterprint',end);
+ setTimeout(()=>{try{window.print()}catch(e){end();toast('چاپ در این مرورگر پشتیبانی نمی‌شود');return}setTimeout(end,120000)},150)}
 function docPage(title,html,fname){
  const body=`<style>${INV_CSS}.invw{transform-origin:top right;width:794px}@media print{body.printing .invw{transform:none!important}}</style><div id="invh"><div class="invw" id="invw">${html}</div></div>`;
  openPage(title,body,'<button class="btn g" data-a="dp-img">تصویر</button><button class="btn" data-a="dp-print">چاپ / PDF</button>',el=>{
   const fit=()=>{const w=el.querySelector('.body').clientWidth-32;const k=Math.min(1,w/794);const iw=el.querySelector('#invw');iw.style.transform='scale('+k+')';el.querySelector('#invh').style.height=(iw.offsetHeight*k)+'px';el.querySelector('#invh').style.width=(794*k)+'px'};
   setTimeout(fit,30);
-  el.querySelector('[data-a="dp-print"]').onclick=()=>{const iw=el.querySelector('#invw');const tr=iw.style.transform;el.classList.add('rp-print');document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>{document.body.classList.remove('printing');el.classList.remove('rp-print');iw.style.transform=tr},600)},60)};
+  el.querySelector('[data-a="dp-print"]').onclick=()=>doPrint(el);
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(el.querySelector('.body'));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   el.querySelector('[data-a="dp-img"]').onclick=()=>{const node=el.querySelector('.inv');const h=node.offsetHeight;
    const xml=new XMLSerializer().serializeToString(node.cloneNode(true));
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="794" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${INV_CSS}</style>${xml}</div></foreignObject></svg>`;
    const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=794*2;cv.height=h*2;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(2,2);x.drawImage(img,0,0);
-    cv.toBlob(b=>{const f=new File([b],fname+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:title}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}},'image/png')};
+    let ok=true;try{cv.toDataURL()}catch(e){ok=false}if(!ok){toast('این مرورگر ساخت تصویر را نمی‌پذیرد؛ از «چاپ / PDF» استفاده کن');return}
+    cv.toBlob(b=>{if(!b){toast('ساخت تصویر ناموفق بود؛ از «چاپ / PDF» استفاده کن');return}const f=new File([b],fname+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:title}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}},'image/png')};
    img.onerror=()=>toast('ساخت تصویر ممکن نشد؛ از «چاپ / PDF» استفاده کن');
    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}})}
 
@@ -1250,7 +1274,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۲</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۳</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
