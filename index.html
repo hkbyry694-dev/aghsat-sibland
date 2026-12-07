@@ -216,6 +216,23 @@ label.f{margin:14px 2px 5px}
 .empty .ei svg.ed{width:220px;height:130px;left:0;top:0;animation:none;opacity:.9}
 .empty .ebw{margin-top:14px;padding:4px}
 .empty .eb{margin:0;padding:8px 22px 11px;border-radius:999px;font-size:13px}
+
+.fcap .dv{width:1px;height:24px;background:var(--line);flex:none}
+.fcap .fi{display:flex;align-items:center;justify-content:center;gap:7px}.fcap .fi i{width:18px;height:18px;display:grid}.fcap .fi i svg{width:18px;height:18px}
+.cc{display:flex;gap:11px;align-items:flex-start;position:relative;overflow:hidden;padding-right:18px}.cc::before{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--sc,var(--accent))}
+.cc.k-grn{--sc:var(--green)}.cc.k-red{--sc:var(--red)}.cc.k-org{--sc:var(--amber)}
+.cci{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}.cci svg{width:24px;height:24px}
+.ccm{flex:1;min-width:0}
+.pb{height:5px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden}.pb i{display:block;height:100%;border-radius:99px;background:var(--sc,var(--accent));transition:width .6s cubic-bezier(.2,.9,.25,1)}
+.cu .cuh{display:flex;align-items:center;gap:12px}
+.av2{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;background:var(--soft);color:var(--accent);flex:none;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--soft)}
+.av2.grn{background:var(--green-soft);color:var(--green);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--green-soft)}
+.av2.org,.av2.yel{background:var(--amber-soft);color:var(--amber);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--amber-soft)}
+.av2.red,.av2.drk{background:var(--red-soft);color:var(--red);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red-soft)}
+.cuk{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px}.cuk svg{width:14px;height:14px;flex:none}
+.cu3{display:flex;margin:14px 0 6px;border-radius:14px;background:var(--bg);padding:10px 4px}
+.cu3>div{flex:1;text-align:center;display:flex;flex-direction:column;gap:3px;border-left:1px solid var(--line)}.cu3>div:last-child{border-left:0}
+.cu3 b{font-size:14px}.cu3 span{font-size:11.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -333,12 +350,16 @@ const ICO={
  fw:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8 8 0 019.8 4a8 8 0 1010.2 10.2z"/></svg>',
- bk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'};
+ bk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'};
 const IC={sms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1 1 0 011 1V16a1 1 0 01-1 1H10l-4.5 3.5V17H4a1 1 0 01-1-1V6.5a1 1 0 011-1z"/><path d="M8 10h8M8 13h5"/></svg>',tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.8 4.5-2.3 1.5a11 11 0 005.500 5.500l1.500-2.300L19.500 15.500V19a1 1 0 01-1 1C10.500 20 4 13.500 4 5.500a1 1 0 011-1.500z"/></svg>',plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
 const FL={cust:'ثبت مشتری جدید',con:'ثبت قرارداد جدید',chk:'ثبت چک جدید'};
 const EI={"cust": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.7-3.6 3.4-5.5 6.5-5.5s5.8 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.7 3 2.3 3.5 5.2\"/></svg>", "con": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z\"/><path d=\"M14 3v5h5M9 13h6M9 17h6\"/></svg>", "chk": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2.5\"/><path d=\"M7 10h6M7 14h3M15 14l1.5 1.5L19 12.5\"/></svg>", "guar": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7.5 3v5.5c0 4.5-3.100 7.800-7.500 9.500-4.400-1.700-7.500-5-7.500-9.500V6z\"/><path d=\"M9 12l2.200 2.200L15.500 10\"/></svg>", "pay": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"6.500\" width=\"18\" height=\"11\" rx=\"2.500\"/><circle cx=\"12\" cy=\"12\" r=\"2.500\"/><path d=\"M6.500 9.500v.01M17.500 14.500v.01\"/></svg>", "fine": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4l9 15.500H3z\"/><path d=\"M12 10v4.500M12 17.200v.01\"/></svg>", "search": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"6.500\"/><path d=\"M20 20l-4-4M8.500 11h5\"/></svg>", "ok": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.500l2.800 2.800L16.500 9.500\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/></svg>"};
 const EDEC='<svg class="ed" viewBox="0 0 220 130" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="20" cy="30" r="3.5" opacity=".35"/><circle cx="44" cy="100" r="2.5" opacity=".3"/><circle cx="14" cy="72" r="2" opacity=".25"/><circle cx="198" cy="26" r="3" opacity=".3"/><circle cx="182" cy="104" r="4" opacity=".28"/><circle cx="210" cy="70" r="2" opacity=".3"/><circle cx="62" cy="14" r="2" opacity=".25"/><circle cx="160" cy="12" r="2.5" opacity=".3"/><circle cx="110" cy="124" r="2" opacity=".25"/></g><g stroke-width="2.5" opacity=".3"><path d="M30 52q8-10 16 0"/><path d="M176 52q8-10 16 0"/><path d="M70 112l14-6M150 114l14 6"/><path d="M196 92v10M191 97h10"/><path d="M26 112v8M22 116h8"/></g><g stroke-width="2" opacity=".22"><circle cx="40" cy="64" r="8"/><circle cx="178" cy="78" r="6"/></g></svg>';
 const emp=(k,t,sub,act)=>`<div class="empty"><div class="ei">${EDEC}${EI[k]}</div><b>${t}</b>${sub?`<span>${sub}</span>`:''}${act?`<span class="bgc ebw"><button class="btn tap eb" data-a="${act[0]}">${act[1]}</button></span>`:''}</div>`;
+IC.edit='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.100 2.100 0 00-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>';
+IC.trash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 001 1h8a1 1 0 001-1l1-12M9 7V4h6v3"/></svg>';
+const TYI={'گوشی موبایل':'<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>','لپ‌تاپ':'<rect x="5" y="5" width="14" height="10" rx="1.500"/><path d="M2.500 19h19"/>','کنسول بازی':'<rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M16 11.500v.01M18 13.500v.01"/>','تبلت':'<rect x="4.500" y="3" width="15" height="18" rx="2.500"/><path d="M11 18h2"/>','لوازم جانبی':'<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>'};
+const tyi=t=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(TYI[t]||'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500"/>')+'</svg>';
 const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>';
 const srch=(id,ph,v)=>`<label class="srch">${SRCH}<input id="${id}" placeholder="${ph}" value="${esc(v||'')}" autocomplete="off" enterkeyhint="search"></label>`;
 
@@ -444,13 +465,16 @@ function custOpen(id){
  const c=DB.cust.find(x=>x.id===id);if(!c)return;
  const cons=DB.con.filter(x=>x.custId===id);
  const row=(l,v)=>v?`<div class="row" style="padding:5px 0"><span class="mut" style="width:90px">${l}</span><span class="sp">${esc(v)}</span></div>`:'';
- const html=`<div class="card"><div class="b" style="font-size:17px;margin-bottom:6px">${esc(c.name)}</div>${row('موبایل',fa(c.mobile))}${row('کد ملی',fa(c.nid))}${row('موبایل دوم',fa(c.mobile2||''))}${row('تلفن',fa(c.tel||''))}${row('شغل',c.job)}${row('نشانی',c.addr)}${row('معرف',c.ref)}${row('یادداشت',c.note)}</div>
- <div class="row" style="gap:8px;margin:10px 0"><span class="bgc"><button class="ib" data-a="sms-c" data-id="${id}" aria-label="پیامک">${IC.sms}</button><a class="ib" href="tel:${esc(c.mobile)}" aria-label="تماس">${IC.tel}</a></span><span class="sp"></span><span class="bgc mt" data-a="mute" data-id="${id}"><span>خاموش کردن اعلان</span><button class="sw${c.mute?' on':''}" aria-label="خاموش کردن اعلان"></button></span></div>
+ const ss0=custStats(id);const debt=cons.filter(x=>!x.void).reduce((t,x)=>{recompute(x);return t+remainAll(x)},0);
+ const html=`<div class="card cu"><div class="cuh"><div class="av2 ${ss0?ss0.st[1]:''}">${esc((c.name||'?').trim().charAt(0))}</div><div class="sp"><div class="b" style="font-size:17px">${esc(c.name)}</div><div class="mut cuk">${IC.tel}<span>${fa(c.mobile)}</span></div><div class="mut cuk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h4M7 14h6M16 10h1"/></svg><span>${fa(c.nid)}</span></div></div></div>
+ <div class="cu3"><div><b>${fa(cons.filter(x=>!x.void).length)}</b><span>قرارداد</span></div><div><b>${money(debt)}</b><span>مانده بدهی</span></div><div><b style="${ss0&&ss0.odCount?'color:var(--red)':''}">${fa(ss0?ss0.odCount:0)}</b><span>قسط معوق</span></div></div>
+ ${[['موبایل دوم',fa(c.mobile2||'')],['تلفن',fa(c.tel||'')],['شغل',c.job],['نشانی',c.addr],['معرف',c.ref],['یادداشت',c.note]].map(([l,v])=>row(l,v)).join('')}</div>
+ <div class="row" style="gap:8px;margin:10px 0"><span class="bgc"><button class="ib" data-a="sms-c" data-id="${id}" aria-label="پیامک">${IC.sms}</button><a class="ib" href="tel:${esc(c.mobile)}" aria-label="تماس">${IC.tel}</a></span><span class="sp"></span><span class="bgc mt" data-a="mute" data-id="${id}"><span>${c.mute?'روشن کردن اعلان‌ها':'خاموش کردن اعلان‌ها'}</span><button class="sw${c.mute?'':' on'}" aria-label="اعلان"></button></span></div>
  ${(()=>{const ss=custStats(id);return ss?`<div class="card"><div class="row"><div class="b sp">وضعیت پرداخت</div><span class="pill ${ss.st[1]}">${ss.st[0]}</span></div><div class="sum" style="margin-top:8px"><div><span class="mut">پرداخت به‌موقع</span><b>${fa(ss.pct)}٪</b></div><div><span class="mut">میانگین روز تأخیر</span><b>${fa(ss.avg)}</b></div><div><span class="mut">تعداد دیرکرد</span><b>${fa(ss.lateEv)}</b></div><div><span class="mut">قسط معوق فعلی</span><b>${fa(ss.odCount)}</b></div></div></div>`:''})()}
  <div class="card hb"><div class="b">قراردادها</div><span class="bgc"><button class="btn g s" data-a="new-for">فروش جدید</button></span></div>
  ${cons.length?cons.map(conCard).join(''):emp('con','این مشتری هنوز قراردادی ندارد','برای او فروش جدید ثبت کن',['new-for','فروش جدید'])}
  ${(()=>{const sm=DB.sms.filter(x=>x.custId===id).sort((a,b)=>a.date<b.date?1:-1);return sm.length?'<div class="b" style="margin:14px 4px 4px">پیامک‌های ارسال‌شده</div>'+sm.map(x=>`<div class="card"><div class="mut">${jfmt(x.date)}${x.title?' · '+esc(x.title):''}</div><div style="margin-top:3px;font-size:13.5px">${esc(x.text)}</div></div>`).join(''):''})()}`;
- openPage('مشتری',html,'<button class="btn g" data-a="c-edit">ویرایش</button><button class="btn r" data-a="c-del">حذف</button>',el=>{
+ openPage('مشتری',html,'<button class="btn g fi" data-a="c-edit"><i>'+IC.edit+'</i>ویرایش</button><span class="dv"></span><button class="btn r fi" data-a="c-del"><i>'+IC.trash+'</i>حذف</button>',el=>{
   el.querySelector('[data-a="c-edit"]').onclick=()=>custForm(c,()=>{closePage();refresh();custOpen(id)});
   el.querySelectorAll('[data-a="new-for"]').forEach(x=>x.onclick=()=>conForm(id));
   el.querySelector('[data-a="c-del"]').onclick=()=>{if(cons.length)return toast('این مشتری قرارداد دارد و حذف نمی‌شود');if(confirm('حذف شود؟')){DB.cust=DB.cust.filter(x=>x.id!==id);save();closePage();refresh()}}})}
@@ -462,7 +486,8 @@ function conStat(c){
  if(!open.length)return['تسویه','grn'];
  if(open.some(i=>i.due<t))return['معوق','red'];
  return['جاری',''] }
-const conCard=c=>{const[s,k]=conStat(c);return`<div class="card" data-a="con-open" data-id="${c.id}"><div class="row"><div class="b sp">${esc(c.item.name||c.item.type)}</div><span class="pill ${k}">${s}</span></div><div class="mut" style="margin-top:3px">قرارداد ${fa(c.no)} · ${esc(cname(c.custId))} · ${jfmt(c.start)}</div><div class="row" style="margin-top:6px"><span class="mut sp">${c.sale==='cash'?'نقدی':c.sale==='defer'?'مدت‌دار — سررسید '+jfmt(c.inst[0].due):fa(c.inst.length)+' قسط'}</span><span class="b">${money(c.total)}</span></div></div>`};
+const conProg=c=>{recompute(c);const n=c.inst.length,pd=c.inst.filter(i=>i.paid>=i.amt).length;const tot=c.inst.reduce((x,i)=>x+i.amt,0)||1,got=c.inst.reduce((x,i)=>x+Math.min(i.paid,i.amt),0);const nx=c.inst.find(i=>i.paid<i.amt);return{n,pd,pct:Math.round(got/tot*100),nx}};
+const conCard=c=>{const[s,k]=conStat(c);const g=conProg(c);return`<div class="card cc k-${k||'cur'}" data-a="con-open" data-id="${c.id}"><div class="cci">${tyi(c.item.type)}</div><div class="ccm"><div class="row"><div class="b sp">${esc(c.item.name||c.item.type)}</div><span class="pill ${k}">${s}</span></div><div class="mut" style="margin-top:2px;font-size:12.5px">قرارداد ${fa(c.no)} · ${esc(cname(c.custId))}</div><div class="pb"><i style="width:${g.pct}%"></i></div><div class="row" style="margin-top:6px"><span class="mut sp" style="font-size:12.5px">${c.sale==='cash'?'نقدی':c.sale==='defer'?'مدت‌دار — سررسید '+jfmt(c.inst[0].due):fa(g.pd)+' از '+fa(g.n)+' قسط'}</span><span class="b">${money(c.total)}</span></div>${c.sale==='inst'&&g.nx&&!c.void?`<div class="mut" style="font-size:12px;margin-top:3px">قسط بعدی: ${jfmt(g.nx.due)}</div>`:''}</div></div>`};
 let kq='';
 function vCon(b){
  b.innerHTML=`${srch('kq','جستجوی شماره، مشتری یا کالا',kq)}<div id="kl"></div>`;
@@ -579,7 +604,7 @@ function conOpen(id){
  <div class="card hb"><div class="b">چک و سفته</div><span class="bgc"><button class="btn g s" data-a="k-guar" style="display:flex;align-items:center;gap:4px"><span class="pl" style="width:18px;height:18px;display:grid">${IC.plus}</span>ضمانت</button></span></div>
  ${(()=>{const ks=DB.chk.filter(k=>k.conId===id);return ks.length?ks.map(chkCard).join(''):emp('guar','چک یا سفته‌ای ثبت نشده','برای ضمانت یا دریافت قسط می‌توانی ثبت کنی')})()}
  <div class="card hb"><div class="b">پرداخت‌ها</div></div>
- ${pays.length?pays.map(p=>`<div class="card row" data-a="pay-open" data-id="${p.id}" style="${p.void?'opacity:.55':''}"><div class="sp"><div class="b">${money(p.amt)} ${p.void?'<span class="pill red">باطل</span>':p.kind==='down'?'<span class="pill">پیش‌پرداخت</span>':''}</div><div class="mut">${jfmt(p.date)} · ${esc(p.method)} · ${esc(acctName(p.acct))}</div></div></div>`).join(''):emp('pay','پرداختی ثبت نشده','با «ثبت پرداخت» یا تیک قسط، اولین دریافتی ثبت می‌شود')}
+ ${pays.length?pays.map(p=>`<div class="card row" data-a="pay-open" data-id="${p.id}" style="${p.void?'opacity:.55':''}"><div class="sp"><div class="b">${money(p.amt)}</div><div class="mut">${jfmt(p.date)} · ${esc(p.method)} · ${esc(acctName(p.acct))}</div></div>${p.void?'<span class="pill red">باطل</span>':p.kind==='down'?'<span class="pill">پیش‌پرداخت</span>':''}</div>`).join(''):emp('pay','پرداختی ثبت نشده','با «ثبت پرداخت» یا تیک قسط، اولین دریافتی ثبت می‌شود')}
  ${c.void?'':'<div style="text-align:center;margin:18px 0"><button class="btn r s" data-a="k-void">ابطال قرارداد</button></div>'}`;
  const foot=c.void?'':(remainAll(c)>0?'<button class="btn" data-a="k-pay">ثبت پرداخت</button><button class="btn g" data-a="k-full">تسویه کامل</button>':'');
  openPage('قرارداد',html,foot,el=>{
@@ -592,9 +617,11 @@ function conOpen(id){
   el.querySelectorAll('[data-a="tick"]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,i=c.inst.find(x=>x.n===n);const r=i.amt-i.paid;
    if(r>0){tickPay(c,n,r)}
    else{const p=DB.pay.find(x=>x.conId===c.id&&!x.void&&x.tick===n&&x.alloc.length===1);
-    if(!p){toast('این قسط با پرداخت دیگری تسویه شده؛ برای لغو، همان پرداخت را باطل کن');return}
-    if(!confirm('پرداخت قسط '+fa(n)+' باطل شود؟'))return;
-    p.void=true;p.voidReason='برداشتن تیک قسط';p.voidDate=todayIso();recompute(c);save();toast('پرداخت باطل شد');reopenCon0(c.id)}});
+    if(!p){toast('این قسط با پرداخت دیگری تسویه شده؛ برای لغو، همان پرداخت را از لیست پرداخت‌ها باطل یا حذف کن');return}
+    openPage('برداشتن تیک قسط '+fa(n),`<div class="card"><div class="b">پرداخت ${money(p.amt)}</div><div class="mut" style="margin-top:6px;line-height:1.9">«ابطال»: پرداخت در سابقه می‌ماند ولی باطل علامت می‌خورد.<br>«حذف کامل»: پرداخت برای همیشه پاک می‌شود و هیچ اثری نمی‌ماند.</div></div>`,'<button class="btn g" data-a="tk-void">ابطال</button><span class="dv"></span><button class="btn r" data-a="tk-del">حذف کامل</button>',e2=>{
+     e2.querySelector('[data-a="tk-void"]').onclick=()=>{p.void=true;p.voidReason='برداشتن تیک قسط';p.voidDate=todayIso();recompute(c);save();toast('پرداخت باطل شد');reopenCon0(c.id)};
+     e2.querySelector('[data-a="tk-del"]').onclick=()=>{DB.pay=DB.pay.filter(x=>x.id!==p.id);recompute(c);save();toast('پرداخت حذف شد');reopenCon0(c.id)}})}
+  });
   const pb=q('[data-a="k-pay"]');if(pb)pb.onclick=()=>payForm(c.id);
   const fb=q('[data-a="k-full"]');if(fb)fb.onclick=()=>payForm(c.id,remainAll(c))})}
 function tickPay(c,n,r){
@@ -1057,7 +1084,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۱۶</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۱۷</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
@@ -1100,7 +1127,7 @@ document.addEventListener('click',e=>{
  else if(k==='sms-g')smsGroup();
  else if(k==='pay-i'){conOpen(id);payForm(id)}
  else if(k==='snz'){DB.snz[id+':'+a.dataset.n]=addDays(todayIso(),1);save();refresh()}
- else if(k==='mute'){const c=DB.cust.find(x=>x.id===id);c.mute=!c.mute;save();closePage();refresh();custOpen(id)}});
+ else if(k==='mute'){const c=DB.cust.find(x=>x.id===id);c.mute=!c.mute;save();const w=a.closest?a.closest('.mt')||a:a;w.querySelector('.sw').classList.toggle('on',!c.mute);w.querySelector('span').textContent=c.mute?'روشن کردن اعلان‌ها':'خاموش کردن اعلان‌ها'}});
 load();applyTheme();render();stg($('#bd'));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if(DB.set.pin)lockNow();
 window.__app={mergeIn,encText,decText,sha,setChk,custStats,suggestFine,autoAlloc,recompute,get DB(){return DB},calc,schedule,jfmt,parseJ,addMonths,isoToJ,jToIso};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
