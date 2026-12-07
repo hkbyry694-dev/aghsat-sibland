@@ -255,6 +255,11 @@ label.f{margin:14px 2px 5px}
 .kfb{position:absolute;top:-3px;left:-3px;font-style:normal;font-size:10.5px;min-width:18px;height:18px;line-height:18px;border-radius:99px;background:var(--accent);color:#fff}
 .lgd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px}
 .fcb{display:flex;height:7px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}.fcb i{display:block;height:100%}
+.qa button i{width:auto;height:auto;background:none!important;border-radius:0}
+.qa button i svg{width:40px;height:40px;stroke-width:1.5}
+.qa button{gap:8px;padding:12px 4px 10px}
+.psr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.psr:first-of-type{border-top:0}
+.psr .ptg{font-size:11.5px;margin-top:2px;line-height:1.8}.psr .sp{min-width:0}
 </style>
 </head>
 <body>
@@ -765,7 +770,9 @@ function payForm(conId,presetAmt){
  const c=DB.con.find(x=>x.id===conId);recompute(c);
  let manual=false;
  const html=`<div class="card"><div class="b">${esc(cname(c.custId))} — قرارداد ${fa(c.no)}</div><div class="mut">مانده: ${money(remainAll(c))}${fineOpen(c)?' (شامل جریمه '+money(fineOpen(c))+')':''}</div></div>
- <label class="f">مبلغ پرداخت (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="p-amt" inputmode="numeric" data-money value="${presetAmt?moneyN(presetAmt):''}">
+ <div class="seg" id="p-mode" style="margin-top:12px"><button data-v="sel" class="${presetAmt?'':'on'}">انتخاب قسط</button><button data-v="free" class="${presetAmt?'on':''}">مبلغ دستی</button></div>
+ <div class="card" id="p-sel" ${presetAmt?'hidden':''}><div id="p-sl"></div><div class="row" style="margin-top:6px;padding-top:8px;border-top:1px solid var(--line)"><span class="mut sp">جمع پرداخت</span><b id="p-st">۰ ریال</b></div></div>
+ <div id="p-free" ${presetAmt?'':'hidden'}><label class="f">مبلغ پرداخت (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="p-amt" inputmode="numeric" data-money value="${presetAmt?moneyN(presetAmt):''}"></div>
  <label class="f">تاریخ</label><input class="in" id="p-date" inputmode="numeric" value="${jInput(todayIso())}">
  <label class="f">روش پرداخت</label><select class="in" id="p-m">${METHODS.map(m=>`<option>${m}</option>`).join('')}</select>
  <label class="f">حساب بانکی شرکت</label><select class="in" id="p-acct">${DB.set.accts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
@@ -773,10 +780,22 @@ function payForm(conId,presetAmt){
  <label class="f" id="p-refl">شمارهٔ پیگیری</label><input class="in" id="p-ref">
  <div id="p-chk" style="display:none"><label class="f">تاریخ سررسید چک/سفته <i>*</i></label><input class="in" id="p-cdue" inputmode="numeric" value="${jInput(todayIso())}"><label class="f">صاحب حساب / صادرکننده</label><input class="in" id="p-cown" value="${esc(cname(c.custId))}"></div>
  <label class="f">توضیح</label><input class="in" id="p-note">
- <div class="card" style="margin-top:14px"><div class="row"><div class="b sp">تخصیص به اقساط</div><button class="btn g s" id="p-tg">دستی</button></div><div id="p-al" style="margin-top:8px"></div></div>
+ <div class="card" id="p-alc" style="margin-top:14px" ${presetAmt?'':'hidden'}><div class="row"><div class="b sp">تخصیص به اقساط</div><button class="btn g s" id="p-tg">دستی</button></div><div id="p-al" style="margin-top:8px"></div></div>
  <div class="err" id="p-err"></div>`;
  openPage('ثبت پرداخت',html,'<button class="btn" data-a="p-save">ثبت</button>',el=>{
   const q=x=>el.querySelector(x);let mal={};
+  let mode=presetAmt?'free':'sel';const rows0=allocRows(c);const SA={};if(!presetAmt&&rows0[0])SA[rows0[0].key]=rows0[0].rem;
+  const pdate=()=>parseJ(q('#p-date').value)||todayIso();
+  const selSum=()=>Object.values(SA).reduce((x,y)=>x+y,0);
+  const selAlloc=()=>{const o=[];for(const r of rows0){const v=SA[r.key]||0;if(v>0)o.push(r.fine?{n:r.n,fine:r.fine,amt:v}:{n:r.n,amt:v})}return o};
+  const tagOf=r=>{if(r.fine)return'';const i=c.inst.find(x=>x.n===r.n);if(!i)return'';const d=daysBetween(i.due,pdate());return'سررسید '+jfmt(i.due)+' ← پرداخت '+jfmt(pdate())+(d>0?` <span style="color:var(--red)">${fa(d)} روز تأخیر</span>`:d<0?` <span style="color:var(--green)">${fa(-d)} روز زودتر</span>`:' <span style="color:var(--green)">سر وقت</span>')};
+  const drawSel=()=>{q('#p-sl').innerHTML=rows0.map(r=>`<div class="psr"><button class="ck${SA[r.key]!=null?' on':''}" data-ck="${r.key}">${SA[r.key]!=null?CKI:''}</button><div class="sp"><b style="font-size:13.5px">${r.label}</b><div class="mut ptg" data-tg="${r.key}">${tagOf(r)||''}<br>مانده ${moneyN(r.rem)}</div></div><input class="in" style="width:112px" inputmode="numeric" data-money data-sa="${r.key}" value="${SA[r.key]!=null?moneyN(SA[r.key]):''}" placeholder="۰"></div>`).join('');fieldify(q('#p-sl'));upSel()};
+  const upSel=()=>{q('#p-st').textContent=money(selSum());rows0.forEach(r=>{const t=q('[data-tg="'+r.key+'"]');if(t)t.innerHTML=(tagOf(r)||'')+'<br>مانده '+moneyN(r.rem)})};
+  q('#p-sl').onclick=e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck,r=rows0.find(x=>x.key===k);if(SA[k]!=null)delete SA[k];else SA[k]=r.rem;drawSel()};
+  q('#p-sl').oninput=e=>{const k=e.target.dataset.sa;if(!k)return;const r=rows0.find(x=>x.key===k),v=toRial(e.target.value);if(v>0){SA[k]=v;const ck=q('[data-ck="'+k+'"]');ck.classList.add('on');ck.innerHTML=CKI}else{delete SA[k];const ck=q('[data-ck="'+k+'"]');ck.classList.remove('on');ck.innerHTML=''}upSel()};
+  q('#p-date').addEventListener('input',upSel);
+  q('#p-mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;q('#p-mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));q('#p-sel').hidden=mode!=='sel';q('#p-free').hidden=mode!=='free';q('#p-alc').hidden=mode!=='free'};
+  drawSel();
   const amt=()=>toRial(q('#p-amt').value);
   const drawAl=()=>{const a=amt();const box=q('#p-al');
    if(!a){box.innerHTML='<span class="mut">مبلغ را وارد کن.</span>';return}
@@ -790,11 +809,13 @@ function payForm(conId,presetAmt){
   q('#p-m').onchange=e=>{const m=e.target.value;q('#p-refl').textContent=m==='چک'?'شمارهٔ چک':m==='سفته'?'شمارهٔ سفته':'شمارهٔ پیگیری';q('#p-chk').style.display=(m==='چک'||m==='سفته')?'':'none';if(m==='نقد')q('#p-acct').value='cash'};
   drawAl();
   q('[data-a="p-save"]').onclick=()=>{
-   const er=m=>{q('#p-err').textContent=m};const a=amt();
-   if(!a)return er('مبلغ را وارد کن');
+   const er=m=>{q('#p-err').textContent=m};const a=mode==='sel'?selSum():amt();
+   if(!a)return er(mode==='sel'?'حداقل یک قسط را انتخاب کن':'مبلغ را وارد کن');
+   if(mode==='sel'){for(const r of rows0){if((SA[r.key]||0)>r.rem)return er('مبلغ '+r.label+' از مانده‌اش بیشتر است')}}
    const date=parseJ(q('#p-date').value);if(!date)return er('تاریخ نامعتبر است');
    let alloc;
-   if(!manual){const r=autoAlloc(c,a);if(r.left>0)return er('مبلغ از مانده بدهی بیشتر است');alloc=r.alloc}
+   if(mode==='sel')alloc=selAlloc();
+   else if(!manual){const r=autoAlloc(c,a);if(r.left>0)return er('مبلغ از مانده بدهی بیشتر است');alloc=r.alloc}
    else{alloc=[];let sum=0;const rows=allocRows(c);for(const r of rows){const v=mal[r.key]||0;if(v>0){if(v>r.rem)return er('تخصیص '+r.label+' از مانده‌اش بیشتر است');alloc.push(r.fine?{n:r.n,fine:r.fine,amt:v}:{n:r.n,amt:v});sum+=v}}
     if(sum!==a)return er('جمع تخصیص باید با مبلغ پرداخت برابر باشد')}
    const m=q('#p-m').value,l4=norm(q('#p-l4').value);
@@ -1229,7 +1250,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۰</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۱</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
