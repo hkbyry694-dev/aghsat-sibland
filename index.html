@@ -219,7 +219,7 @@ label.f{margin:14px 2px 5px}
 
 .fcap .dv{width:1px;height:24px;background:var(--line);flex:none}
 .fcap .fi{display:flex;align-items:center;justify-content:center;gap:7px}.fcap .fi i{width:18px;height:18px;display:grid}.fcap .fi i svg{width:18px;height:18px}
-.cc{display:flex;gap:11px;align-items:flex-start;position:relative;overflow:hidden;padding-right:18px}.cc::before{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--sc,var(--accent))}
+.cc{display:flex;gap:11px;align-items:flex-start;position:relative;overflow:hidden;padding-right:24px}.cc::before{content:"";position:absolute;right:8px;top:12px;bottom:12px;width:5px;border-radius:99px;background:var(--sc,var(--accent))}
 .cc.k-grn{--sc:var(--green)}.cc.k-red{--sc:var(--red)}.cc.k-org{--sc:var(--amber)}
 .cci{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}.cci svg{width:24px;height:24px}
 .ccm{flex:1;min-width:0}
@@ -233,6 +233,28 @@ label.f{margin:14px 2px 5px}
 .cu3{display:flex;margin:14px 0 6px;border-radius:14px;background:var(--bg);padding:10px 4px}
 .cu3>div{flex:1;text-align:center;display:flex;flex-direction:column;gap:3px;border-left:1px solid var(--line)}.cu3>div:last-child{border-left:0}
 .cu3 b{font-size:14px}.cu3 span{font-size:11.5px;color:var(--muted)}
+
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.dt{border:0;padding:0;background:var(--bg);border-radius:12px;overflow:hidden;position:relative;aspect-ratio:1;cursor:pointer}
+.dt i{position:absolute;inset:0;background-size:cover;background-position:center}
+.dt span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font:inherit;font-size:11px;padding:10px 4px 4px}
+.dls{width:auto;min-height:34px;padding:0 8px;font-size:12.5px}
+
+.rsd{cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px;text-decoration-color:var(--muted)}
+.btbar{position:fixed;left:20px;right:20px;height:50px;bottom:calc(env(safe-area-inset-bottom,0px)/2 + 64px);z-index:20;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:14px;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 38%,transparent);animation:toastin .25s cubic-bezier(.2,.9,.25,1)}
+.btbar:active{transform:scale(.97)}
+.ib.lg{width:46px;height:auto;min-height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.ib.lg svg{width:21px;height:21px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cg .wd{font-size:11.5px;color:var(--muted);padding:2px 0}
+.cd{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:var(--fg);font:inherit;font-size:13.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.cd em{font-style:normal;font-size:10px;min-width:16px;border-radius:99px;padding:0 4px;color:#fff;background:var(--accent)}
+.cd.r em{background:var(--red)}.cd.o em{background:var(--amber)}
+.cd.td{box-shadow:inset 0 0 0 1.5px var(--accent)}.cd.sl{background:var(--soft)}
+
+.kfb{position:absolute;top:-3px;left:-3px;font-style:normal;font-size:10.5px;min-width:18px;height:18px;line-height:18px;border-radius:99px;background:var(--accent);color:#fff}
+.lgd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px}
+.fcb{display:flex;height:7px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}.fcb i{display:block;height:100%}
 </style>
 </head>
 <body>
@@ -279,7 +301,26 @@ let DB;
 function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!DB||!DB.cust)DB=JSON.parse(JSON.stringify(DEF));
  load0()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('ذخیره‌سازی ناموفق بود')}}
+let LAST=null;
+const snap=()=>{const m=(a,f)=>{const o={};(a||[]).forEach(x=>o[x.id]=JSON.stringify(f(x)));return o};
+ return{cust:m(DB.cust,x=>x),con:m(DB.con,x=>({no:x.no,void:x.void,n:x.item&&x.item.name,tot:x.total,due:(x.inst||[]).map(i=>i.due+':'+i.amt),cn:cname(x.custId)})),
+ pay:m(DB.pay,x=>({amt:x.amt,void:x.void,date:x.date,m:x.method,cn:cname(x.custId),no:(DB.con.find(c=>c.id===x.conId)||{}).no})),
+ chk:m(DB.chk,x=>({amt:x.amt,st:x.status,due:x.due,k:x.kind,no:x.no,cn:cname(x.custId)})),fines:m(DB.fines,x=>({amt:x.amt,void:x.void,cn:cname(x.custId)}))}};
+function diffLog(){const N=snap();if(!LAST){LAST=N;return[]}const o=LAST,out=[];LAST=N;const P=j=>JSON.parse(j);
+ Object.keys(N.cust).forEach(k=>{if(!o.cust[k]){out.push('مشتری «'+P(N.cust[k]).name+'» ثبت شد')}else if(o.cust[k]!==N.cust[k]){const a=P(o.cust[k]),b=P(N.cust[k]);out.push(a.mute!==b.mute?'اعلان‌های «'+b.name+'» '+(b.mute?'خاموش':'روشن')+' شد':'اطلاعات مشتری «'+b.name+'» ویرایش شد')}});
+ Object.keys(o.cust).forEach(k=>{if(!N.cust[k])out.push('مشتری «'+P(o.cust[k]).name+'» حذف شد')});
+ Object.keys(N.con).forEach(k=>{const b=P(N.con[k]);if(!o.con[k])out.push('قرارداد '+fa(b.no)+' ('+b.cn+') ثبت شد');else if(o.con[k]!==N.con[k]){const a=P(o.con[k]);out.push(!a.void&&b.void?'قرارداد '+fa(b.no)+' باطل شد':a.void&&!b.void?'قرارداد '+fa(b.no)+' فعال شد':JSON.stringify(a.due)!==JSON.stringify(b.due)?'سررسید/مبلغ اقساط قرارداد '+fa(b.no)+' تغییر کرد':'قرارداد '+fa(b.no)+' ویرایش شد')}});
+ Object.keys(o.con).forEach(k=>{if(!N.con[k]){const a=P(o.con[k]);out.push('قرارداد '+fa(a.no)+' ('+a.cn+') حذف شد')}});
+ Object.keys(N.pay).forEach(k=>{const b=P(N.pay[k]);if(!o.pay[k])out.push('پرداخت '+money(b.amt)+' از «'+b.cn+'» ثبت شد (قرارداد '+fa(b.no||'')+', '+b.m+')');else if(o.pay[k]!==N.pay[k]){const a=P(o.pay[k]);out.push(!a.void&&b.void?'پرداخت '+money(b.amt)+' از «'+b.cn+'» باطل شد':'پرداخت '+money(b.amt)+' از «'+b.cn+'» ویرایش شد')}});
+ Object.keys(o.pay).forEach(k=>{if(!N.pay[k]){const a=P(o.pay[k]);out.push('پرداخت '+money(a.amt)+' از «'+a.cn+'» برای همیشه حذف شد')}});
+ Object.keys(N.chk).forEach(k=>{const b=P(N.chk[k]);if(!o.chk[k])out.push((b.k==='check'?'چک ':'سفتهٔ ')+money(b.amt)+' از «'+b.cn+'» ثبت شد');else if(o.chk[k]!==N.chk[k]){const a=P(o.chk[k]);out.push((b.k==='check'?'چک ':'سفتهٔ ')+money(b.amt)+' از «'+b.cn+'»: '+(a.st!==b.st&&CS[b.st]?'وضعیت → '+CS[b.st][0]:'ویرایش شد'))}});
+ Object.keys(o.chk).forEach(k=>{if(!N.chk[k]){const a=P(o.chk[k]);out.push('چک/سفتهٔ '+money(a.amt)+' از «'+a.cn+'» حذف شد')}});
+ Object.keys(N.fines).forEach(k=>{const b=P(N.fines[k]);if(!o.fines[k])out.push('جریمهٔ '+money(b.amt)+' برای «'+b.cn+'» ثبت شد');else if(o.fines[k]!==N.fines[k]){const a=P(o.fines[k]);if(!a.void&&b.void)out.push('جریمهٔ '+money(b.amt)+' برای «'+b.cn+'» لغو شد')}});
+ Object.keys(o.fines).forEach(k=>{if(!N.fines[k]){const a=P(o.fines[k]);out.push('جریمهٔ '+money(a.amt)+' برای «'+a.cn+'» حذف شد')}});
+ return out}
+function logRaw(x){DB.log.unshift({t:Date.now(),x});DB.set.chg=(DB.set.chg||0)+1}
+function save(){try{const L=diffLog();if(L.length){L.forEach(x=>DB.log.unshift({t:Date.now(),x}));if(DB.log.length>1500)DB.log.length=1500;DB.set.chg=(DB.set.chg||0)+L.length}}catch(e){}
+ try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('ذخیره‌سازی ناموفق بود')}}
 /* مبالغ در حافظه ریال */
 const unit=()=>DB.set.unit;
 const money=r=>fa(Math.round(unit()==='toman'?r/10:r).toLocaleString('en-US'))+' '+(unit()==='toman'?'تومان':'ریال');
@@ -380,15 +421,83 @@ function applyLook(){const st=DB.set,r=document.documentElement;
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}
 const TT={today:'امروز',cust:'مشتری‌ها',con:'قراردادها',chk:'چک‌ها',set:'تنظیمات'};
 function render(){
+ document.querySelectorAll('.btbar').forEach(x=>x.remove());
  app.innerHTML=`<div class="top"><h1>${TT[tab]}</h1><span class="sub">${esc(DB.set.biz)}</span><button class="hbtn" data-a="thm" aria-label="شب و روز">${isDark()?ICO.sun:ICO.moon}</button></div><div class="body" id="bd"></div>
  <div class="tabs">${['today','cust','con','chk','set'].map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}" style="position:relative">${ICO[k]}<span>${TT[k]}</span>${k==='today'&&todayCount()?`<i style="position:absolute;top:4px;right:calc(50% - 20px);background:var(--red);color:#fff;border:2px solid var(--card);font-style:normal;font-size:10.5px;border-radius:9px;min-width:17px;padding:0 4px;line-height:17px">${fa(todayCount())}</i>`:''}</button>`).join('')}</div>
  ${(tab==='cust'||tab==='con'||tab==='chk')?'<button class="fab" data-a="'+(tab==='cust'?'cust-new':tab==='con'?'con-new':'chk-new')+'" aria-label="'+FL[tab]+'"><span class="fl">'+FL[tab]+'</span><span class="fc">'+ICO[tab]+'</span></button>':''}`;
  ({today:vToday,cust:vCust,con:vCon,chk:vChk,set:vSet})[tab]($('#bd'));
  stack.forEach(p=>{p.el.classList.add('noa');app.appendChild(p.el);if(p.el._draw)p.el._draw()})}
+
+/* ----- مدارک تصویری (IndexedDB) ----- */
+let _idb;const idb=()=>_idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('inst_img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idbTx=async(m,f)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('i',m),st=t.objectStore('i'),q=f(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const idbPut=(k,v)=>idbTx('readwrite',s=>s.put(v,k)),idbGet=k=>idbTx('readonly',s=>s.get(k)),idbDel=k=>idbTx('readwrite',s=>s.delete(k));
+async function restoreImgs(m){if(!m)return;for(const k of Object.keys(m))try{await idbPut(k,m[k])}catch(e){}}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1280,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>rej(new Error('img'));im.src=u})}
+const DLB={cust:['کارت ملی','شناسنامه','گواهینامه','قبض/آدرس','سایر'],con:['قرارداد امضاشده','فاکتور','کالا/سریال','سایر'],chk:['روی چک','پشت چک','سفته','سایر']};
+function mountDocs(el){el.querySelectorAll('[data-docs]').forEach(n=>{const[ow,oid]=n.dataset.docs.split(':');
+ const draw=async()=>{const ds=DB.docs.filter(d=>d.owner===ow&&d.oid===oid);
+  n.innerHTML=`<div class="card"><div class="row" style="gap:8px"><div class="b sp">مدارک ${ds.length?'<span class="pill">'+fa(ds.length)+'</span>':''}</div><select class="in dls">${DLB[ow].map(x=>`<option>${x}</option>`).join('')}</select><span class="bgc"><button class="btn g s dadd" style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:16px;display:grid">${IC.plus}</span>عکس</button></span></div>${ds.length?`<div class="dg">${ds.map(d=>`<button class="dt" data-id="${d.id}"><i></i><span>${esc(d.label)}</span></button>`).join('')}</div>`:'<div class="hint">هنوز تصویری ضمیمه نشده؛ مثلاً عکس کارت ملی یا چک.</div>'}<input type="file" accept="image/*" hidden></div>`;
+  const fi=n.querySelector('input[type=file]');n.querySelector('.dadd').onclick=()=>fi.click();
+  fi.onchange=async()=>{const f=fi.files[0];if(!f)return;try{const data=await shrink(f),id=uid();await idbPut(id,data);DB.docs.push({id,owner:ow,oid,label:n.querySelector('.dls').value,date:todayIso()});logRaw('مدرک «'+n.querySelector('.dls').value+'» ضمیمه شد');save();draw();toast('تصویر ذخیره شد')}catch(e){toast('ذخیرهٔ تصویر ناموفق بود')}};
+  n.querySelectorAll('.dt').forEach(async b=>{const d=ds.find(x=>x.id===b.dataset.id);try{const v=await idbGet(d.id);if(v)b.querySelector('i').style.backgroundImage='url('+v+')'}catch(e){}
+   b.onclick=async()=>{let v='';try{v=await idbGet(d.id)}catch(e){}openPage(esc(d.label),`<div class="card" style="padding:8px"><img src="${v||''}" style="width:100%;border-radius:12px;display:block"></div><div class="hint" style="text-align:center">${jfmt(d.date)}</div>`,'<button class="btn g fi" data-s="dl"><i>'+IC.sms.slice(0,0)+'</i>ذخیره</button><span class="dv"></span><button class="btn r fi" data-s="rm"><i>'+IC.trash+'</i>حذف</button>',e2=>{
+     e2.querySelector('[data-s=dl]').onclick=()=>{const a=document.createElement('a');a.href=v;a.download=d.label+'.jpg';a.click()};
+     e2.querySelector('[data-s=rm]').onclick=async()=>{if(!confirm('این تصویر حذف شود؟'))return;DB.docs=DB.docs.filter(x=>x.id!==d.id);try{await idbDel(d.id)}catch(e){}logRaw('مدرک «'+d.label+'» حذف شد');save();closePage();draw()}})}})};
+ draw()})}
+
+IC.rt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+IC.cal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></svg>';
+const CKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* تیک گروهی امروز */
+const BT=new Set();
+function btItems(){const o=[];BT.forEach(k=>{const[cid,n]=k.split(':');const c=DB.con.find(x=>x.id===cid);if(!c)return;const i=c.inst.find(x=>x.n===+n);if(i&&i.paid<i.amt)o.push({c,i,r:i.amt-i.paid})});return o}
+function updBT(){document.querySelectorAll('.btbar').forEach(x=>x.remove());const it=btItems();if(!it.length||tab!=='today'||stack.length)return;
+ const b=document.createElement('button');b.className='btbar';b.dataset.a='bt-pay';b.innerHTML='پرداخت '+fa(it.length)+' قسط · '+money(it.reduce((t,x)=>t+x.r,0));document.body.appendChild(b)}
+function btPay(){const it=btItems();if(!it.length)return;const tot=it.reduce((t,x)=>t+x.r,0);
+ const html=`<div class="card"><div class="row"><div class="b sp">${fa(it.length)} قسط</div><div class="b">${money(tot)}</div></div><div class="mut" style="margin-top:6px;line-height:1.9">${it.map(x=>esc(cname(x.c.custId))+' — قسط '+fa(x.i.n)).join('<br>')}</div></div>
+ <div class="card"><label class="f">روش پرداخت</label><select class="in" id="tk-m">${METHODS.filter(m=>m!=='چک'&&m!=='سفته').map(m=>`<option>${m}</option>`).join('')}</select>
+ <label class="f">حساب بانکی شرکت</label><select class="in" id="tk-a">${DB.set.accts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+ <label class="f">تاریخ</label><input class="in" id="tk-d" inputmode="numeric" value="${jInput(todayIso())}"><div class="err" id="tk-e"></div></div>`;
+ openPage('پرداخت گروهی',html,'<button class="btn" data-a="tk-ok">ثبت پرداخت‌ها</button>',el=>{
+  el.querySelector('[data-a="tk-ok"]').onclick=()=>{const d=parseJ(el.querySelector('#tk-d').value);if(!d){el.querySelector('#tk-e').textContent='تاریخ نامعتبر است';return}
+   const by={};it.forEach(x=>(by[x.c.id]=by[x.c.id]||[]).push(x));
+   Object.values(by).forEach(a=>{const c=a[0].c;DB.pay.push({id:uid(),conId:c.id,custId:c.custId,date:d,amt:a.reduce((t,x)=>t+x.r,0),method:el.querySelector('#tk-m').value,acct:el.querySelector('#tk-a').value,bank:'',last4:'',ref:'',note:'پرداخت گروهی از صفحهٔ امروز',kind:'inst',alloc:a.map(x=>({n:x.i.n,amt:x.r})),created:new Date().toISOString()});recompute(c)});
+   BT.clear();save();closePage();render();toast(fa(it.length)+' قسط پرداخت شد')}})}
+/* تمدید / جابه‌جایی سررسید */
+function rsForm(c,n){const i=c.inst.find(x=>x.n===n);if(!i)return;if(i.paid>=i.amt)return toast('این قسط پرداخت شده است');
+ const later=c.inst.filter(x=>x.n>n&&x.paid<x.amt).length;
+ const html=`<div class="card"><div class="row"><div class="b sp">قسط ${fa(n)}</div><span class="mut">سررسید فعلی: ${jfmt(i.due)}</span></div>
+ <label class="f">سررسید جدید</label><input class="in" id="rs-d" inputmode="numeric" value="${jInput(i.due)}"><div class="err" id="rs-e"></div>
+ ${later?`<div class="row" style="margin-top:12px;gap:10px"><div class="sp"><div class="b" style="font-size:13.5px">اقساط بعدی هم جابه‌جا شوند</div><div class="mut" style="font-size:12px">${fa(later)} قسط بعدی به همان اندازه جلو یا عقب می‌روند</div></div><button class="sw" id="rs-sh" aria-label="جابه‌جایی بعدی"></button></div>`:''}</div>`;
+ openPage('تغییر سررسید',html,'<button class="btn" data-a="rs-ok">ذخیره</button>',el=>{
+  const sh=el.querySelector('#rs-sh');if(sh)sh.onclick=()=>sh.classList.toggle('on');
+  el.querySelector('[data-a="rs-ok"]').onclick=()=>{const nd=parseJ(el.querySelector('#rs-d').value);if(!nd){el.querySelector('#rs-e').textContent='تاریخ نامعتبر است';return}
+   const delta=daysBetween(i.due,nd);if(!delta){closePage();return}const old=i.due;
+   c.inst.forEach(x=>{if(x.n===n||(sh&&sh.classList.contains('on')&&x.n>n&&x.paid<x.amt))x.due=addDays(x.due,delta)});
+   LAST=snap();logRaw('سررسید قسط '+fa(n)+' قرارداد '+fa(c.no)+' ('+cname(c.custId)+') از '+jfmt(old)+' به '+jfmt(nd)+' تغییر کرد'+(sh&&sh.classList.contains('on')?' (اقساط بعدی هم جابه‌جا شد)':''));
+   save();toast('سررسید تغییر کرد');reopenCon0(c.id)}})}
+/* تقویم اقساط */
+let calM=null,calSel=null;
+function calPage(){const t=todayIso();if(!calM){const[y,m]=isoToJ(t);calM=[y,m]}
+ openPage('تقویم اقساط','<div id="cal"></div>','',el=>{
+  const draw=()=>{const[y,m]=calM,len=jLen(y,m),first=jToIso(y,m,1),off=(new Date(first+'T00:00:00').getDay()+1)%7;
+   const ev={};const add=(iso,o)=>(ev[iso]=ev[iso]||[]).push(o);
+   DB.con.filter(c=>!c.void).forEach(c=>c.inst.forEach(i=>{if(i.paid<i.amt)add(i.due,{k:'i',c,i,v:i.amt-i.paid})}));
+   DB.chk.filter(k=>k.role!=='guar'&&(k.status==='hand'||k.status==='bank')).forEach(k=>add(k.due,{k:'c',x:k,v:k.amt}));
+   let mt=0;const cells=[];for(let d=1;d<=len;d++){const iso=jToIso(y,m,d),e=ev[iso]||[],v=e.reduce((a,x)=>a+x.v,0);mt+=v;cells.push([d,iso,e,v])}
+   const cls=(iso,e)=>!e.length?'':iso<t?'r':iso===t?'o':'f';
+   el.querySelector('#cal').innerHTML=`<div class="card"><div class="row" style="margin-bottom:10px"><button class="ib" data-cm="-1" aria-label="ماه قبل">${IC.rt}</button><div class="sp b" style="text-align:center;font-size:15px">${MN[m-1]} ${fa(y)}</div><button class="ib" data-cm="1" aria-label="ماه بعد">${ICO.fw}</button></div>
+   <div class="cg">${['ش','ی','د','س','چ','پ','ج'].map(x=>`<b class="wd">${x}</b>`).join('')}${Array(off).fill('<i></i>').join('')}${cells.map(([d,iso,e,v])=>`<button class="cd ${cls(iso,e)}${iso===t?' td':''}${calSel===iso?' sl':''}" data-d="${iso}"><span>${fa(d)}</span>${e.length?`<em>${fa(e.length)}</em>`:''}</button>`).join('')}</div>
+   <div class="row" style="margin-top:10px"><span class="mut sp">مجموع سررسید این ماه</span><b>${money(mt)}</b></div></div><div id="cal-l"></div>`;
+   const L=el.querySelector('#cal-l'),show=()=>{const e=calSel&&ev[calSel]||[];L.innerHTML=calSel?`<div class="sect"><div class="b">${jlong(calSel)}</div><span class="mut">${money(e.reduce((a,x)=>a+x.v,0))}</span></div>`+(e.length?e.map(x=>x.k==='i'?`<div class="card row" data-a="con-open" data-id="${x.c.id}"><div class="sp"><div class="b">${esc(cname(x.c.custId))}</div><div class="mut">قرارداد ${fa(x.c.no)} · قسط ${fa(x.i.n)}</div></div><div class="b">${money(x.v)}</div></div>`:`<div class="card row" data-a="chk-open" data-id="${x.x.id}"><div class="sp"><div class="b">${esc(cname(x.x.custId))}</div><div class="mut">${x.x.kind==='check'?'چک':'سفته'} ${fa(x.x.no||'')}</div></div><div class="b">${money(x.v)}</div></div>`).join(''):emp('ok','سررسیدی در این روز نیست','')):''};show();
+   el.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{let yy=y,mm=m+(+b.dataset.cm);if(mm>12){mm=1;yy++}if(mm<1){mm=12;yy--}calM=[yy,mm];calSel=null;draw()});
+   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{calSel=calSel===b.dataset.d?null:b.dataset.d;draw()})};
+  draw()})}
 function openPage(title,html,foot,onMount){
  const el=document.createElement('div');el.className='pg'+(foot?' hf':'');
  el.innerHTML=`<div class="top"><button class="bk" data-a="back">${ICO.bk}</button><h1>${title}</h1></div><div class="body">${html}</div>${foot?'<div class="foot"><div class="fcap">'+foot+'</div></div>':''}`;
- const p={el};stack.push(p);app.appendChild(el);fieldify(el);stg(el.querySelector('.body'));if(onMount)onMount(el);return p}
+ const p={el};stack.push(p);app.appendChild(el);fieldify(el);stg(el.querySelector('.body'));mountDocs(el);if(onMount)onMount(el);return p}
 function closePage(){const p=stack.pop();if(p)p.el.remove()}
 function refresh(){ // بازسازی صفحهٔ پایه و صفحه‌های بالایی
  const keep=stack.slice();stack.forEach(p=>p.el.remove());render()}
@@ -402,8 +511,8 @@ function vToday0(b){
  list.sort((a,b)=>a.i.due<b.i.due?-1:1);
  const vis=x=>{const cu=DB.cust.find(c=>c.id===x.c.custId);return !(cu&&cu.mute)&&!(DB.snz[x.c.id+':'+x.i.n]>t)};
  const tm=addDays(t,1);const od=list.filter(x=>x.i.due<t&&vis(x)),td=list.filter(x=>x.i.due===t&&vis(x)),tw=list.filter(x=>x.i.due===tm&&vis(x)),nx=list.filter(x=>x.i.due>tm&&x.i.due<=addDays(t,7)&&vis(x));
- const sec=(h,a,cl,extra)=>a.length?`<div class="row" style="margin:16px 4px 4px"><div class="b sp">${h} <span class="pill ${cl}">${fa(a.length)}</span></div>${extra||''}</div>`+a.map(x=>{const cu=DB.cust.find(c=>c.id===x.c.custId)||{};return`<div class="card"><div class="row" data-a="con-open" data-id="${x.c.id}"><div class="sp"><div class="b">${esc(cu.name)}</div><div class="mut">قرارداد ${fa(x.c.no)} · قسط ${fa(x.i.n)} · ${jfmt(x.i.due)}</div></div><div class="b">${money(x.i.amt-x.i.paid)}</div></div><div class="row" style="gap:8px;margin-top:9px"><span class="bgc"><button class="ib" data-a="sms-i" data-id="${x.c.id}" data-n="${x.i.n}" aria-label="پیامک">${IC.sms}</button><a class="ib" href="tel:${esc(cu.mobile)}" aria-label="تماس">${IC.tel}</a></span><span class="bgc"><button class="btn g s" data-a="pay-i" data-id="${x.c.id}">پرداخت</button><button class="btn g s" data-a="snz" data-id="${x.c.id}" data-n="${x.i.n}">فردا</button></span></div></div>`}).join(''):'';
- const lb=DB.set.lastBackup;const bkDays=lb?daysBetween(lb,t):999;const bkCard=(DB.cust.length&&bkDays>=7)?`<div class="card row" style="background:var(--amber-soft)"><div class="sp"><div class="b" style="color:var(--amber)">${lb?fa(bkDays)+' روز از آخرین پشتیبان گذشته':'هنوز پشتیبان نگرفته‌ای'}</div><div class="mut">یک فایل پشتیبان بگیر تا اطلاعاتت از بین نرود.</div></div><button class="btn s" data-a="bk-now">پشتیبان</button></div>`:'';
+ const sec=(h,a,cl,extra)=>a.length?`<div class="row" style="margin:16px 4px 4px"><div class="b sp">${h} <span class="pill ${cl}">${fa(a.length)}</span></div>${extra||''}</div>`+a.map(x=>{const cu=DB.cust.find(c=>c.id===x.c.custId)||{};return`<div class="card"><div class="row" data-a="con-open" data-id="${x.c.id}"><div class="sp"><div class="b">${esc(cu.name)}</div><div class="mut">قرارداد ${fa(x.c.no)} · قسط ${fa(x.i.n)} · ${jfmt(x.i.due)}</div></div><div class="b">${money(x.i.amt-x.i.paid)}</div></div><div class="row" style="gap:8px;margin-top:9px"><span class="bgc"><button class="ib" data-a="sms-i" data-id="${x.c.id}" data-n="${x.i.n}" aria-label="پیامک">${IC.sms}</button><a class="ib" href="tel:${esc(cu.mobile)}" aria-label="تماس">${IC.tel}</a></span><span class="bgc"><button class="btn g s" data-a="pay-i" data-id="${x.c.id}">پرداخت</button><button class="btn g s" data-a="snz" data-id="${x.c.id}" data-n="${x.i.n}">فردا</button></span><span class="sp"></span><button class="ck${BT.has(x.c.id+':'+x.i.n)?' on':''}" data-a="bt" data-id="${x.c.id}" data-n="${x.i.n}" aria-label="انتخاب">${BT.has(x.c.id+':'+x.i.n)?CKI:''}</button></div></div>`}).join(''):'';
+ const lb=DB.set.lastBackup;const bkDays=lb?daysBetween(lb,t):999;const bkCard=(DB.cust.length&&(bkDays>=(DB.set.bkDays||7)||(DB.set.chg||0)>=(DB.set.bkChg||20)))?`<div class="card row" style="background:var(--amber-soft)"><div class="sp"><div class="b" style="color:var(--amber)">${lb?(bkDays>=(DB.set.bkDays||7)?fa(bkDays)+' روز از آخرین پشتیبان گذشته':fa(DB.set.chg||0)+' تغییر از آخرین پشتیبان'):'هنوز پشتیبان نگرفته‌ای'}</div><div class="mut">یک فایل پشتیبان بگیر تا اطلاعاتت از بین نرود.</div></div><button class="btn s" data-a="bk-now">پشتیبان</button></div>`:'';
  const QI={sale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M12 11v6M9 14h6"/></svg>',pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>',cust:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.7-3.600 3.400-5.500 6.500-5.500M18 14v6M15 17h6"/></svg>',rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'};
  const qa=`<div class="qa"><button data-a="qa-sale"><i>${QI.sale}</i>فروش جدید</button><button data-a="qa-pay"><i>${QI.pay}</i>ثبت پرداخت</button><button data-a="qa-cust"><i>${QI.cust}</i>مشتری جدید</button><button data-a="hub"><i>${QI.rep}</i>گزارش‌ها</button></div>`;
  const k0=mkey(t);const mv=[];for(let k=k0-5;k<=k0;k++)mv.push([k,DB.pay.filter(p=>!p.void&&mkey(p.date)===k).reduce((s,p)=>s+p.amt,0)]);const mx=Math.max(1,...mv.map(x=>x[1]));
@@ -423,8 +532,8 @@ function findAll(raw){const q=String(raw||'').trim().toLowerCase(),d=norm(raw).r
  const cs=DB.cust.filter(cm);
  const ks=DB.con.filter(c=>!c.void&&(((c.item.name||'')+(c.item.type||'')+cname(c.custId)).toLowerCase().includes(q)||(d&&(String(c.no).includes(d)||(c.item.imei||'').includes(d)||cm(DB.cust.find(x=>x.id===c.custId)||{name:'',mobile:''})))));
  return{cs,ks}}
-function vToday(b){
- b.innerHTML=srch('tq','جستجوی مشتری، قرارداد، موبایل یا کد ملی',tq)+'<div id="tm"></div><div id="tr" hidden></div>';
+function vToday(b){setTimeout(updBT,0);
+ b.innerHTML='<div class="row" style="gap:8px;align-items:stretch"><div class="sp">'+srch('tq','جستجوی مشتری، قرارداد، موبایل یا کد ملی',tq)+'</div><button class="ib lg" data-a="cal" aria-label="تقویم">'+IC.cal+'</button></div><div id="tm"></div><div id="tr" hidden></div>';
  const m=b.querySelector('#tm'),r=b.querySelector('#tr');vToday0(m);
  const run=()=>{const v=tq.trim();if(!v){r.hidden=true;m.hidden=false;return}
   const{cs,ks}=findAll(v);m.hidden=true;r.hidden=false;
@@ -471,7 +580,7 @@ function custOpen(id){
  ${[['موبایل دوم',fa(c.mobile2||'')],['تلفن',fa(c.tel||'')],['شغل',c.job],['نشانی',c.addr],['معرف',c.ref],['یادداشت',c.note]].map(([l,v])=>row(l,v)).join('')}</div>
  <div class="row" style="gap:8px;margin:10px 0"><span class="bgc"><button class="ib" data-a="sms-c" data-id="${id}" aria-label="پیامک">${IC.sms}</button><a class="ib" href="tel:${esc(c.mobile)}" aria-label="تماس">${IC.tel}</a></span><span class="sp"></span><span class="bgc mt" data-a="mute" data-id="${id}"><span>${c.mute?'روشن کردن اعلان‌ها':'خاموش کردن اعلان‌ها'}</span><button class="sw${c.mute?'':' on'}" aria-label="اعلان"></button></span></div>
  ${(()=>{const ss=custStats(id);return ss?`<div class="card"><div class="row"><div class="b sp">وضعیت پرداخت</div><span class="pill ${ss.st[1]}">${ss.st[0]}</span></div><div class="sum" style="margin-top:8px"><div><span class="mut">پرداخت به‌موقع</span><b>${fa(ss.pct)}٪</b></div><div><span class="mut">میانگین روز تأخیر</span><b>${fa(ss.avg)}</b></div><div><span class="mut">تعداد دیرکرد</span><b>${fa(ss.lateEv)}</b></div><div><span class="mut">قسط معوق فعلی</span><b>${fa(ss.odCount)}</b></div></div></div>`:''})()}
- <div class="card hb"><div class="b">قراردادها</div><span class="bgc"><button class="btn g s" data-a="new-for">فروش جدید</button></span></div>
+ <div data-docs="cust:${id}"></div><div class="card hb"><div class="b">قراردادها</div><span class="bgc"><button class="btn g s" data-a="new-for">فروش جدید</button></span></div>
  ${cons.length?cons.map(conCard).join(''):emp('con','این مشتری هنوز قراردادی ندارد','برای او فروش جدید ثبت کن',['new-for','فروش جدید'])}
  ${(()=>{const sm=DB.sms.filter(x=>x.custId===id).sort((a,b)=>a.date<b.date?1:-1);return sm.length?'<div class="b" style="margin:14px 4px 4px">پیامک‌های ارسال‌شده</div>'+sm.map(x=>`<div class="card"><div class="mut">${jfmt(x.date)}${x.title?' · '+esc(x.title):''}</div><div style="margin-top:3px;font-size:13.5px">${esc(x.text)}</div></div>`).join(''):''})()}`;
  openPage('مشتری',html,'<button class="btn g fi" data-a="c-edit"><i>'+IC.edit+'</i>ویرایش</button><span class="dv"></span><button class="btn r fi" data-a="c-del"><i>'+IC.trash+'</i>حذف</button>',el=>{
@@ -489,11 +598,28 @@ function conStat(c){
 const conProg=c=>{recompute(c);const n=c.inst.length,pd=c.inst.filter(i=>i.paid>=i.amt).length;const tot=c.inst.reduce((x,i)=>x+i.amt,0)||1,got=c.inst.reduce((x,i)=>x+Math.min(i.paid,i.amt),0);const nx=c.inst.find(i=>i.paid<i.amt);return{n,pd,pct:Math.round(got/tot*100),nx}};
 const conCard=c=>{const[s,k]=conStat(c);const g=conProg(c);return`<div class="card cc k-${k||'cur'}" data-a="con-open" data-id="${c.id}"><div class="cci">${tyi(c.item.type)}</div><div class="ccm"><div class="row"><div class="b sp">${esc(c.item.name||c.item.type)}</div><span class="pill ${k}">${s}</span></div><div class="mut" style="margin-top:2px;font-size:12.5px">قرارداد ${fa(c.no)} · ${esc(cname(c.custId))}</div><div class="pb"><i style="width:${g.pct}%"></i></div><div class="row" style="margin-top:6px"><span class="mut sp" style="font-size:12.5px">${c.sale==='cash'?'نقدی':c.sale==='defer'?'مدت‌دار — سررسید '+jfmt(c.inst[0].due):fa(g.pd)+' از '+fa(g.n)+' قسط'}</span><span class="b">${money(c.total)}</span></div>${c.sale==='inst'&&g.nx&&!c.void?`<div class="mut" style="font-size:12px;margin-top:3px">قسط بعدی: ${jfmt(g.nx.due)}</div>`:''}</div></div>`};
 let kq='';
+let kf=null;
+const KTY=['گوشی موبایل','لپ‌تاپ','کنسول بازی','تبلت','لوازم جانبی','سایر'],KSORT=[['new','جدیدترین'],['old','قدیمی‌ترین'],['amt','بیشترین مبلغ'],['rem','بیشترین مانده'],['due','نزدیک‌ترین سررسید']];
+const kfCount=()=>(kf.st?1:0)+(kf.ty?1:0)+(kf.sl?1:0)+(kf.so&&kf.so!=='new'?1:0);
 function vCon(b){
- b.innerHTML=`${srch('kq','جستجوی شماره، مشتری یا کالا',kq)}<div id="kl"></div>`;
- const draw=()=>{const q=norm(kq);const a=DB.con.filter(c=>!q||(c.no+cname(c.custId)+c.item.name+(c.item.imei||'')).includes(q)).sort((x,y)=>y.created>x.created?1:-1);
-  $('#kl').innerHTML=a.length?a.map(conCard).join(''):(kq?emp('search','قراردادی پیدا نشد','شماره، نام مشتری یا کالای دیگری را امتحان کن'):emp('con','هنوز قراردادی ثبت نشده','با «ثبت قرارداد جدید» اولین فروش را ثبت کن',['con-new','ثبت قرارداد جدید']))};
- draw();$('#kq').oninput=e=>{kq=e.target.value;draw()}}
+ if(!kf)kf=Object.assign({st:'',ty:'',sl:'',so:'new'},DB.set.kf||{});
+ const ST=[['جاری','جاری'],['معوق','معوق'],['تسویه','تسویه‌شده'],['باطل','باطل']];
+ b.innerHTML=`<div class="row" style="gap:8px;align-items:stretch"><div class="sp">${srch('kq','جستجوی شماره، مشتری یا کالا',kq)}</div><button class="ib lg" data-a="kf" aria-label="فیلتر و مرتب‌سازی" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><em class="kfb" ${kfCount()?'':'hidden'}>${fa(kfCount())}</em></button></div><div class="seg" id="kst">${ST.map(([k,l])=>`<button data-v="${k}" class="${kf.st===k?'on':''}">${l}</button>`).join('')}</div><div id="kl"></div>`;
+ const draw=()=>{const q=norm(kq);const rem=c=>{recompute(c);return remainAll(c)},nd=c=>{const i=c.inst.find(x=>x.paid<x.amt);return i?i.due:'9999'};
+  let a=DB.con.filter(c=>(!q||(c.no+cname(c.custId)+c.item.name+(c.item.imei||'')).includes(q))&&(!kf.st||conStat(c)[0]===kf.st)&&(!kf.ty||c.item.type===kf.ty)&&(!kf.sl||c.sale===kf.sl));
+  const so=kf.so;a.sort((x,y)=>so==='old'?(x.created>y.created?1:-1):so==='amt'?y.total-x.total:so==='rem'?rem(y)-rem(x):so==='due'?(nd(x)>nd(y)?1:-1):(y.created>x.created?1:-1));
+  $('#kl').innerHTML=a.length?a.map(conCard).join(''):(kq||kfCount()?emp('search','قراردادی پیدا نشد',kfCount()?'فیلترها را کم کن یا جستجو را عوض کن':'شماره، نام مشتری یا کالای دیگری را امتحان کن'):emp('con','هنوز قراردادی ثبت نشده','با «ثبت قرارداد جدید» اولین فروش را ثبت کن',['con-new','ثبت قرارداد جدید']))};
+ draw();$('#kq').oninput=e=>{kq=e.target.value;draw()};
+ $('#kst').onclick=e=>{const x=e.target.closest('button');if(!x)return;kf.st=kf.st===x.dataset.v?'':x.dataset.v;$('#kst').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.v===kf.st));const bd=$('.kfb');bd.textContent=fa(kfCount());bd.hidden=!kfCount();draw()}}
+function kfPage(){
+ const ch=(g,arr,cur)=>`<div class="chips" data-g="${g}" style="margin-top:6px">${arr.map(([v,l])=>`<span class="chip ${cur===v?'on':''}" data-v="${v}">${l}</span>`).join('')}</div>`;
+ const html=`<div class="card"><div class="b">نوع کالا</div>${ch('ty',[['','همه']].concat(KTY.map(x=>[x,x])),kf.ty)}</div><div class="card"><div class="b">نوع فروش</div>${ch('sl',[['','همه'],['inst','قسطی'],['defer','مدت‌دار'],['cash','نقدی']],kf.sl)}</div><div class="card"><div class="b">مرتب‌سازی</div>${ch('so',KSORT,kf.so)}</div>
+ <div class="card row"><div class="sp"><div class="b" style="font-size:13.5px">ذخیره به‌عنوان پیش‌فرض</div><div class="mut" style="font-size:12px">دفعهٔ بعد هم همین فیلتر اعمال شود</div></div><button class="sw${DB.set.kf?' on':''}" id="kf-sv" aria-label="ذخیره"></button></div>`;
+ openPage('فیلتر و مرتب‌سازی',html,'<button class="btn g" data-a="kf-clr">پاک‌کردن</button><span class="dv"></span><button class="btn" data-a="kf-ok">اعمال</button>',el=>{
+  el.querySelectorAll('[data-g]').forEach(g=>g.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;kf[g.dataset.g]=c.dataset.v;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))});
+  el.querySelector('#kf-sv').onclick=e=>e.currentTarget.classList.toggle('on');
+  el.querySelector('[data-a="kf-clr"]').onclick=()=>{kf={st:'',ty:'',sl:'',so:'new'};DB.set.kf=null;save();closePage();render()};
+  el.querySelector('[data-a="kf-ok"]').onclick=()=>{DB.set.kf=el.querySelector('#kf-sv').classList.contains('on')?Object.assign({},kf):null;save();closePage();render()}})}
 function conForm(custId){
  if(!DB.cust.length){toast('اول یک مشتری اضافه کن');return}
  const S={custId:custId||'',type:'گوشی موبایل',count:12,pt:'m',pn:1,sale:'inst',term:1,dm:'pct'};
@@ -598,12 +724,12 @@ function conOpen(id){
  ${kv('مشتری',esc(cname(c.custId)))}${kv('کالا',esc(c.item.type+' — '+c.item.name))}${kv('رنگ',esc(c.item.color))}${kv('IMEI',fa(esc(c.item.imei||'')))}${kv('تاریخ قرارداد',jlong(c.start))}</div>
  <div class="card"><div class="sum"><div><span class="mut">قیمت نقدی</span><b>${money(c.cash)}</b></div><div><span class="mut">پیش‌پرداخت</span><b>${money(c.down)}</b></div><div><span class="mut">مبنا</span><b>${money(c.base)}</b></div><div><span class="mut">سود ${c.sale==='cash'?'':c.sale==='defer'?(c.dm==='pct'?'('+fa(c.dv)+'٪ کل)':'(مبلغ ثابت)'):'('+fa(c.pct)+'٪ ماهانه)'}</span><b>${money(c.profit)}</b></div><div><span class="mut">جمع اقساط</span><b>${money(c.total)}</b></div><div><span class="mut">${c.sale==='inst'||!c.sale?'فاصله':'نوع فروش'}</span><b>${c.sale==='cash'?'نقدی':c.sale==='defer'?'مدت‌دار':PERIODS[c.pt]+(c.pt==='d'||c.pt==='n'?' ('+fa(c.pn)+')':'')}</b></div><div><span class="mut">پرداخت‌شده از اقساط</span><b style="color:var(--grn)">${money(c.total-remain(c))}</b></div><div><span class="mut">مانده اقساط</span><b style="color:${remain(c)?'var(--red)':'var(--grn)'}">${money(remain(c))}</b></div>${fOf(c).length?`<div><span class="mut">جریمهٔ باز</span><b style="color:${fineOpen(c)?'var(--red)':'var(--grn)'}">${money(fineOpen(c))}</b></div>`:''}</div></div>
  <div class="row" style="margin:6px 0 0"><span class="bgc" style="width:100%"><button class="btn g s sp" data-a="inv" data-id="${id}">فاکتور</button><button class="btn g s sp" data-a="ctr" data-id="${id}">متن قرارداد</button></span></div>
- <div class="card"><table><thead><tr><th>#</th><th>سررسید</th><th>مبلغ</th><th>وضعیت</th><th></th></tr></thead><tbody>${c.inst.map(i=>{const r=i.amt-i.paid;const dl=daysBetween(t,i.due);const st=r<=0?['پرداخت‌شده','grn']:i.due<t?['معوق '+fa(-dl)+' روز','red']:i.paid>0?['جزئی','org']:dl<=DB.set.near?['نزدیک سررسید','org']:['در انتظار',''];return`<tr><td>${fa(i.n)}</td><td>${jfmt(i.due)}</td><td>${moneyN(i.amt)}${i.paid>0&&r>0?`<div class="mut" style="font-size:11.5px">مانده ${moneyN(r)}</div>`:''}</td><td><span class="pill ${st[1]}">${st[0]}</span></td><td style="width:34px">${c.void?'':`<button class="ck${r<=0?' on':''}" data-a="tick" data-n="${i.n}" aria-label="پرداخت قسط">${r<=0?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.500"/></svg>':''}</button>`}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="card"><table><thead><tr><th>#</th><th>سررسید</th><th>مبلغ</th><th>وضعیت</th><th></th></tr></thead><tbody>${c.inst.map(i=>{const r=i.amt-i.paid;const dl=daysBetween(t,i.due);const st=r<=0?['پرداخت‌شده','grn']:i.due<t?['معوق '+fa(-dl)+' روز','red']:i.paid>0?['جزئی','org']:dl<=DB.set.near?['نزدیک سررسید','org']:['در انتظار',''];return`<tr><td>${fa(i.n)}</td><td${r>0&&!c.void?` class="rsd" data-a="rs" data-id="${c.id}" data-n="${i.n}"`:''}>${jfmt(i.due)}</td><td>${moneyN(i.amt)}${i.paid>0&&r>0?`<div class="mut" style="font-size:11.5px">مانده ${moneyN(r)}</div>`:''}</td><td><span class="pill ${st[1]}">${st[0]}</span></td><td style="width:34px">${c.void?'':`<button class="ck${r<=0?' on':''}" data-a="tick" data-n="${i.n}" aria-label="پرداخت قسط">${r<=0?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.500"/></svg>':''}</button>`}</td></tr>`}).join('')}</tbody></table></div>
  <div class="card hb"><div class="b">جریمه‌ها</div><span class="bgc"><button class="btn g s" data-a="k-sug">پیشنهادی</button><button class="btn g s" data-a="k-fadd">دستی</button><button class="btn g s" data-a="k-pen">تنظیم</button></span></div>
  ${(()=>{const fs=DB.fines.filter(f=>f.conId===id);return fs.length?fs.map(f=>`<div class="card row" data-a="fine-open" data-id="${f.id}" style="${f.void?'opacity:.55':''}"><div class="sp"><div class="b">جریمهٔ قسط ${fa(f.n)} — ${money(f.amt)}</div><div class="mut">${jfmt(f.date)} · ${esc(f.reason||'')}</div></div><span class="pill ${f.void?'red':fineRem(f)?'org':'grn'}">${f.void?'باطل':fineRem(f)?'مانده '+moneyN(fineRem(f)):'تسویه'}</span></div>`).join(''):emp('fine','جریمه‌ای ثبت نشده',c.pen?'تنظیم مخصوص این قرارداد فعال است':'با «پیشنهادی» یا «دستی» جریمهٔ دیرکرد ثبت کن')})()}
  <div class="card hb"><div class="b">چک و سفته</div><span class="bgc"><button class="btn g s" data-a="k-guar" style="display:flex;align-items:center;gap:4px"><span class="pl" style="width:18px;height:18px;display:grid">${IC.plus}</span>ضمانت</button></span></div>
  ${(()=>{const ks=DB.chk.filter(k=>k.conId===id);return ks.length?ks.map(chkCard).join(''):emp('guar','چک یا سفته‌ای ثبت نشده','برای ضمانت یا دریافت قسط می‌توانی ثبت کنی')})()}
- <div class="card hb"><div class="b">پرداخت‌ها</div></div>
+ <div data-docs="con:${c.id}"></div><div class="card hb"><div class="b">پرداخت‌ها</div></div>
  ${pays.length?pays.map(p=>`<div class="card row" data-a="pay-open" data-id="${p.id}" style="${p.void?'opacity:.55':''}"><div class="sp"><div class="b">${money(p.amt)}</div><div class="mut">${jfmt(p.date)} · ${esc(p.method)} · ${esc(acctName(p.acct))}</div></div>${p.void?'<span class="pill red">باطل</span>':p.kind==='down'?'<span class="pill">پیش‌پرداخت</span>':''}</div>`).join(''):emp('pay','پرداختی ثبت نشده','با «ثبت پرداخت» یا تیک قسط، اولین دریافتی ثبت می‌شود')}
  ${c.void?'':'<div style="text-align:center;margin:18px 0"><button class="btn r s" data-a="k-void">ابطال قرارداد</button></div>'}`;
  const foot=c.void?'':(remainAll(c)>0?'<button class="btn" data-a="k-pay">ثبت پرداخت</button><button class="btn g" data-a="k-full">تسویه کامل</button>':'');
@@ -776,7 +902,7 @@ function chkOpen(id){
  ${k.hist&&k.hist.length?'<div class="b" style="margin:12px 4px 4px">تاریخچه</div><div class="card">'+k.hist.map(h=>`<div class="row" style="padding:3px 0"><span class="sp">${CS[h.st][0]}</span><span class="mut">${jfmt(h.date)}</span></div>`).join('')+'</div>':''}`;
  const a=isAct(k);
  const foot=a?`${k.status==='hand'?'<button class="btn g" data-s="bank">در بانک خوابید</button>':''}<button class="btn" data-s="cleared">وصول شد</button>`:'';
- openPage('چک / سفته',html+(a?`<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn r s" data-s="bounced">برگشت خورد</button><button class="btn g s" data-s="returned">پس داده شد</button><button class="btn g s" data-s="replace">جایگزین کردن</button><button class="btn r s" data-s="void">باطل</button></div>`:''),foot,el=>{
+ openPage('چک / سفته',html+'<div data-docs="chk:'+k.id+'"></div>'+(a?`<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn r s" data-s="bounced">برگشت خورد</button><button class="btn g s" data-s="returned">پس داده شد</button><button class="btn g s" data-s="replace">جایگزین کردن</button><button class="btn r s" data-s="void">باطل</button></div>`:''),foot,el=>{
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const st=b.dataset.s;
    if(st==='replace'){chkForm(k.conId,k);return}
    if(st==='bounced'){if(!confirm('چک برگشت خورد؟'+(k.role==='pay'?' پرداخت مربوط باطل و قسط دوباره باز می‌شود.':'')))return;
@@ -884,8 +1010,21 @@ const RP=[
  const a=DB.con.filter(c=>!c.void&&((c.item.imei||'').includes(q)||c.item.name.toLowerCase().includes(q)));
  return{sum:[['نتایج',fa(a.length)]],tables:[{cols:['IMEI','کالا','مشتری','قرارداد','تاریخ','مانده'],rows:a.map(c=>{recompute(c);return[fa(c.item.imei||'—'),c.item.name,cname(c.custId),fa(c.no),jfmt(c.start),money(remainAll(c))]})}]}}}
 ];
+
+function fcPage(){
+ let H=6;
+ const html='<div class="chips" id="fc-h" style="margin:2px 0 8px">'+[[3,'۳ ماه'],[6,'۶ ماه'],[12,'۱۲ ماه']].map(([v,l])=>`<span class="chip ${v===H?'on':''}" data-v="${v}">${l}</span>`).join('')+'</div><div id="fc-b"></div>';
+ openPage('پیش‌بینی نقدینگی',html,'',el=>{
+  const draw=()=>{const t=todayIso(),[y0,m0]=isoToJ(t);const mk=iso=>{const[y,m]=isoToJ(iso);return y*12+m-1};const k0=y0*12+m0-1;
+   const rows=[];const od={i:0,c:0};for(let k=0;k<H;k++)rows.push({k:k0+k,i:0,c:0});
+   DB.con.filter(c=>!c.void).forEach(c=>c.inst.forEach(i=>{const r=i.amt-i.paid;if(r<=0)return;if(i.due<t)od.i+=r;else{const x=rows[mk(i.due)-k0];if(x)x.i+=r}}));
+   DB.chk.filter(k=>k.role!=='guar'&&(k.status==='hand'||k.status==='bank')).forEach(k=>{if(k.due<t)od.c+=k.amt;else{const x=rows[mk(k.due)-k0];if(x)x.c+=k.amt}});
+   const all=[{l:'معوق',i:od.i,c:od.c,r:1}].concat(rows.map(x=>({l:MN[x.k%12]+' '+fa(Math.floor(x.k/12)),i:x.i,c:x.c})));
+   const mx=Math.max(1,...all.map(x=>x.i+x.c)),tot=all.reduce((a,x)=>a+x.i+x.c,0);
+   el.querySelector('#fc-b').innerHTML=`<div class="card"><div class="row"><span class="mut sp">جمع مطالبات پیش‌رو (${fa(H)} ماه + معوق)</span><b>${money(tot)}</b></div><div class="row" style="gap:12px;margin-top:8px;font-size:12px"><span class="mut"><i class="lgd" style="background:var(--accent)"></i>اقساط</span><span class="mut"><i class="lgd" style="background:var(--amber)"></i>چک‌ها</span></div></div>`+all.map(x=>`<div class="card"><div class="row"><div class="b sp" style="${x.r?'color:var(--red)':''}">${x.l}</div><b>${money(x.i+x.c)}</b></div><div class="fcb"><i style="width:${Math.round(x.i/mx*100)}%;background:${x.r?'var(--red)':'var(--accent)'}"></i><i style="width:${Math.round(x.c/mx*100)}%;background:var(--amber)"></i></div>${x.i||x.c?`<div class="mut" style="font-size:12px;margin-top:5px">اقساط ${money(x.i)} · چک ${money(x.c)}</div>`:''}</div>`).join('')};
+  el.querySelector('#fc-h').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;H=+c.dataset.v;el.querySelectorAll('#fc-h .chip').forEach(x=>x.classList.toggle('on',x===c));draw()};draw()})}
 function vHub(){
- const html=RP.map(r=>`<div class="card row" data-a="rp-open" data-id="${r.id}"><div class="sp"><div class="b">${r.t}</div><div class="mut">${r.d}</div></div></div>`).join('')+'<div class="mut" style="margin:12px 4px">گزارش «ضامن‌ها» و «تاریخچهٔ تغییرات» با نسخهٔ چندکاربره اضافه می‌شود.</div>';
+ const html='<div class="card row tap" data-a="fc"><div class="sp"><div class="b">پیش‌بینی نقدینگی</div><div class="mut">مطالبات و چک‌های ماه‌های آینده، ماه‌به‌ماه</div></div></div>'+RP.map(r=>`<div class="card row" data-a="rp-open" data-id="${r.id}"><div class="sp"><div class="b">${r.t}</div><div class="mut">${r.d}</div></div></div>`).join('')+'<div class="mut" style="margin:12px 4px">تاریخچهٔ تغییرات در تنظیمات ← تاریخچهٔ تغییرات است.</div>';
  openPage('گزارش‌ها',html,'')}
 function rpOpen(id){
  const r=RP.find(x=>x.id===id);const F={from:'',to:'',cust:'',sel:r.f.sel?r.f.sel[1][0]:'',q:''};
@@ -987,8 +1126,9 @@ function backupPage(){
  openPage('دانلود پشتیبان',html,'<button class="btn" data-a="bk-go">دانلود</button>',el=>{
   el.querySelector('[data-a="bk-go"]').onclick=async()=>{const pw=el.querySelector('#bk-pw').value;await backupDownload(pw);closePage();render()}})}
 async function backupDownload(pw){
- DB.set.lastBackup=todayIso();save();
- const payload=JSON.stringify({app:'aghsat',ver:1,date:new Date().toISOString(),data:DB});
+ DB.set.lastBackup=todayIso();DB.set.chg=0;save();
+ const imgs={};try{for(const d of DB.docs){const v=await idbGet(d.id);if(v)imgs[d.id]=v}}catch(e){}
+ const payload=JSON.stringify({app:'aghsat',ver:1,date:new Date().toISOString(),data:DB,imgs});
  const out=pw?JSON.stringify(await encText(payload,pw)):payload;
  dlBlob('aghsat-backup-'+todayIso()+(pw?'-enc':'')+'.json',new Blob([out],{type:'application/json'}));toast('پشتیبان دانلود شد')}
 async function restoreFile(f){
@@ -1001,15 +1141,15 @@ async function restoreFile(f){
  <div class="card"><div class="b">جایگزینی کامل</div><div class="mut" style="margin:4px 0 8px">همهٔ اطلاعات فعلی حذف و با فایل عوض می‌شود (قابل برگشت از تنظیمات).</div><button class="btn r s" id="rs-rep">جایگزینی کامل</button></div>
  <div class="card"><div class="b">ادغام</div><div class="mut" style="margin:4px 0 8px">موارد جدید فایل به اطلاعات فعلی اضافه می‌شود؛ تنظیمات فعلی و موارد تکراری دست‌نخورده می‌مانند.</div><button class="btn s" id="rs-mrg">ادغام</button></div>`;
  openPage('بازیابی',html,'',el=>{
-  el.querySelector('#rs-rep').onclick=()=>{if(!confirm('اطلاعات فعلی جایگزین شود؟'))return;try{localStorage.setItem(KEY+'_prev',JSON.stringify(DB))}catch(e){}DB=JSON.parse(JSON.stringify(d));load0();save();closePage();render();toast('بازیابی شد')};
-  el.querySelector('#rs-mrg').onclick=()=>{try{localStorage.setItem(KEY+'_prev',JSON.stringify(DB))}catch(e){}const r=mergeIn(d);save();closePage();render();toast(fa(r)+' مورد جدید اضافه شد')}})}
+  el.querySelector('#rs-rep').onclick=async()=>{if(!confirm('اطلاعات فعلی جایگزین شود؟'))return;try{localStorage.setItem(KEY+'_prev',JSON.stringify(DB))}catch(e){}DB=JSON.parse(JSON.stringify(d));load0();await restoreImgs(o.imgs);logRaw('اطلاعات از فایل پشتیبان بازیابی شد');save();closePage();render();toast('بازیابی شد')};
+  el.querySelector('#rs-mrg').onclick=async()=>{try{localStorage.setItem(KEY+'_prev',JSON.stringify(DB))}catch(e){}const r=mergeIn(d);await restoreImgs(o.imgs);logRaw('ادغام فایل پشتیبان: '+fa(r)+' مورد');save();closePage();render();toast(fa(r)+' مورد جدید اضافه شد')}})}
 function mergeIn(d){
  d=JSON.parse(JSON.stringify(d));let n=0;const cmap={};
  const nids={};DB.cust.forEach(c=>nids[c.nid]=c.id);const ids=new Set(DB.cust.map(c=>c.id));
  d.cust.forEach(c=>{if(ids.has(c.id)){cmap[c.id]=c.id;return}if(nids[c.nid]){cmap[c.id]=nids[c.nid];return}DB.cust.push(c);cmap[c.id]=c.id;n++});
  const nos=new Set(DB.con.map(c=>c.no));const cids=new Set(DB.con.map(c=>c.id));let seq=Math.max(DB.seq||0,d.seq||0);
  d.con.forEach(c=>{if(cids.has(c.id))return;c.custId=cmap[c.custId]||c.custId;if(nos.has(c.no)){seq++;c.no=String(seq).padStart(4,'0')}nos.add(c.no);DB.con.push(c);n++});DB.seq=seq;
- [['pay'],['fines'],['chk'],['sms']].forEach(([k])=>{const have=new Set((DB[k]||[]).map(x=>x.id));(d[k]||[]).forEach(x=>{if(have.has(x.id))return;if(x.custId)x.custId=cmap[x.custId]||x.custId;DB[k].push(x);n++})});
+ [['pay'],['fines'],['chk'],['sms'],['docs']].forEach(([k])=>{const have=new Set((DB[k]||[]).map(x=>x.id));(d[k]||[]).forEach(x=>{if(have.has(x.id))return;if(x.custId)x.custId=cmap[x.custId]||x.custId;if(k==='docs'&&x.owner==='cust')x.oid=cmap[x.oid]||x.oid;DB[k]=DB[k]||[];DB[k].push(x);n++})});
  DB.con.forEach(recompute);return n}
 function csvDl(name,rows){const q=v=>'"'+String(v==null?'':v).replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/"/g,'""')+'"';dlBlob(name+'-'+todayIso()+'.csv',new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))}
 function xlExport(k){
@@ -1065,10 +1205,15 @@ const SETC={
   bind(el){el.querySelector('#s-tpa').onclick=()=>tplForm();el.querySelector('#s-pa').onchange=e=>{DB.set.payAcct=norm(e.target.value);save()};
    el.querySelectorAll('[data-te]').forEach(x=>x.onclick=()=>tplForm(DB.set.tpl.find(t=>t.id===x.dataset.te)));
    el.querySelectorAll('[data-td]').forEach(x=>x.onclick=()=>{if(DB.set.tpl.length<2)return toast('حداقل یک قالب باید بماند');if(confirm('حذف شود؟')){DB.set.tpl=DB.set.tpl.filter(t=>t.id!==x.dataset.td);save();el._draw()}})}},
+ log:{t:'تاریخچهٔ تغییرات',sub:()=>fa(DB.log.length)+' رویداد',
+  html:()=>{if(!DB.log.length)return emp('rep','هنوز تغییری ثبت نشده','ثبت، ویرایش، ابطال و حذف‌ها از اینجا به بعد اینجا ثبت می‌شود');const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};let last='';
+   return DB.log.slice(0,300).map(l=>{const d=day(l.t);const h=d!==last?(last=d,`<div class="hd3">${jlong(d)}</div>`):'';return h+`<div class="card row" style="padding:8px 12px"><div class="sp" style="font-size:13.5px;line-height:1.7">${esc(l.x)}</div><span class="mut" style="font-size:12px">${fa(new Date(l.t).toTimeString().slice(0,5))}</span></div>`}).join('')+(DB.log.length>300?'<div class="hint" style="text-align:center">۳۰۰ رویداد آخر نمایش داده شد</div>':'')},
+  bind(){}},
  data:{t:'داده و پشتیبان',sub:()=>DB.set.lastBackup?'آخرین پشتیبان: '+jfmt(DB.set.lastBackup):'پشتیبان نگرفته‌ای',
   html:()=>`<div class="card"><div class="mut">${DB.set.lastBackup?'آخرین پشتیبان: '+jfmt(DB.set.lastBackup)+' ('+fa(daysBetween(DB.set.lastBackup,todayIso()))+' روز پیش)':'هنوز پشتیبان نگرفته‌ای'} · حجم داده: ${fa(Math.round(JSON.stringify(DB).length/1024))} کیلوبایت</div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn s" id="s-exp">دانلود پشتیبان</button><button class="btn g s" id="s-imp">بازیابی از فایل</button>${localStorage.getItem(KEY+'_prev')?'<button class="btn r s" id="s-undo">برگرداندن بازیابی</button>':''}</div><input type="file" id="s-file" accept=".json,.aghsat" hidden></div>
+  <div class="hd3">یادآوری پشتیبان</div><div class="card"><div class="mut" style="margin-bottom:4px">هر چند روز؟</div>${chipsG('bkd',[[3,'۳ روز'],[7,'۷ روز'],[14,'۱۴ روز'],[30,'۳۰ روز']],DB.set.bkDays||7)}<div class="mut" style="margin:10px 0 4px">یا بعد از چند تغییر؟</div>${chipsG('bkc',[[10,'۱۰'],[20,'۲۰'],[50,'۵۰'],[100,'۱۰۰']],DB.set.bkChg||20)}</div>
   <div class="hd3">خروجی اکسل</div><div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn g s" data-xl="cust">مشتری‌ها</button><button class="btn g s" data-xl="con">قراردادها</button><button class="btn g s" data-xl="inst">اقساط</button><button class="btn g s" data-xl="pay">پرداخت‌ها</button><button class="btn g s" data-xl="chk">چک‌ها</button></div></div>`,
-  bind(el){el.querySelector('#s-exp').onclick=()=>backupPage();el.querySelectorAll('[data-xl]').forEach(x=>x.onclick=()=>xlExport(x.dataset.xl));
+  bind(el){el.querySelector('#s-exp').onclick=()=>backupPage();el.querySelectorAll('[data-g=bkd],[data-g=bkc]').forEach(g=>g.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;DB.set[g.dataset.g==='bkd'?'bkDays':'bkChg']=+c.dataset.v;save();render();draw()});el.querySelectorAll('[data-xl]').forEach(x=>x.onclick=()=>xlExport(x.dataset.xl));
    el.querySelector('#s-imp').onclick=()=>el.querySelector('#s-file').click();el.querySelector('#s-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFile(f)};
    const ud=el.querySelector('#s-undo');if(ud)ud.onclick=()=>{if(confirm('اطلاعات به قبل از آخرین بازیابی برگردد؟')){try{DB=JSON.parse(localStorage.getItem(KEY+'_prev'));localStorage.removeItem(KEY+'_prev');load0();save();render();el._draw();toast('برگشت داده شد')}catch(e){toast('ناموفق')}}}}},
  sec:{t:'امنیت',sub:()=>DB.set.pin?'قفل فعال':'قفل خاموش',
@@ -1083,8 +1228,8 @@ function vSet(b){
  const L=(a,id,ic,t,sub)=>`<div class="lr tap" data-a="${a}" data-id="${id}"><span class="av">${SIC[ic]}</span><div class="tx"><b>${t}</b><small>${sub}</small></div>${ICO.fw}</div>`;
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
- +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۱۷</div>`}
+ +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۰</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
@@ -1093,7 +1238,8 @@ function acctForm(){
   el.querySelector('[data-a="a-save"]').onclick=()=>{const v=i=>el.querySelector(i).value.trim();const bank=v('#a-bank'),own=v('#a-own'),num=norm(v('#a-num'));
    DB.set.accts.push({id:uid(),bank,owner:own,num,name:v('#a-name')||(bank+(num?' '+num.slice(-4):''))});save();closePage();render()}})}
 function applyTheme(){applyLook();const t=DB.set.theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--head').trim()||'#1b2b8c'}
-function load0(){DB.set=Object.assign({},DEF.set,DB.set);DB.set.pct=Object.assign({},DEF.set.pct,DB.set.pct);DB.pay=DB.pay||[];DB.fines=DB.fines||[];DB.chk=DB.chk||[];DB.sms=DB.sms||[];DB.snz=DB.snz||{};if(!DB.set.tpl)DB.set.tpl=DEF.set.tpl;['terms','ctpl'].forEach(k=>{if(DB.set[k]==null)DB.set[k]=DEF.set[k]});if(!DB.set.accts||!DB.set.accts.some(a=>a.id==='cash'))DB.set.accts=[DEF.set.accts[0]].concat(DB.set.accts||[]);DB.con.forEach(recompute);applyTheme()}
+function load0(){DB.set=Object.assign({},DEF.set,DB.set);DB.set.pct=Object.assign({},DEF.set.pct,DB.set.pct);DB.pay=DB.pay||[];DB.docs=DB.docs||[];DB.log=DB.log||[];DB.fines=DB.fines||[];DB.chk=DB.chk||[];DB.sms=DB.sms||[];DB.snz=DB.snz||{};if(!DB.set.tpl)DB.set.tpl=DEF.set.tpl;['terms','ctpl'].forEach(k=>{if(DB.set[k]==null)DB.set[k]=DEF.set[k]});if(!DB.set.accts||!DB.set.accts.some(a=>a.id==='cash'))DB.set.accts=[DEF.set.accts[0]].concat(DB.set.accts||[]);DB.con.forEach(recompute);applyTheme()}
+{const _o=load0;load0=function(){_o();LAST=snap()}}
 /* ----- رویدادها ----- */
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;stack.forEach(p=>p.el.remove());stack=[];render();stg($('#bd'));const nb=$('.tabs button.on');if(nb)nb.classList.add('go');return}
@@ -1127,6 +1273,12 @@ document.addEventListener('click',e=>{
  else if(k==='sms-g')smsGroup();
  else if(k==='pay-i'){conOpen(id);payForm(id)}
  else if(k==='snz'){DB.snz[id+':'+a.dataset.n]=addDays(todayIso(),1);save();refresh()}
+ else if(k==='bt'){const key=id+':'+a.dataset.n;if(BT.has(key))BT.delete(key);else BT.add(key);a.classList.toggle('on',BT.has(key));a.innerHTML=BT.has(key)?CKI:'';updBT()}
+ else if(k==='bt-pay')btPay();
+ else if(k==='cal')calPage();
+ else if(k==='kf')kfPage();
+ else if(k==='fc')fcPage();
+ else if(k==='rs'){const c=DB.con.find(x=>x.id===id);if(c)rsForm(c,+a.dataset.n)}
  else if(k==='mute'){const c=DB.cust.find(x=>x.id===id);c.mute=!c.mute;save();const w=a.closest?a.closest('.mt')||a:a;w.querySelector('.sw').classList.toggle('on',!c.mute);w.querySelector('span').textContent=c.mute?'روشن کردن اعلان‌ها':'خاموش کردن اعلان‌ها'}});
 load();applyTheme();render();stg($('#bd'));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if(DB.set.pin)lockNow();
 window.__app={mergeIn,encText,decText,sha,setChk,custStats,suggestFine,autoAlloc,recompute,get DB(){return DB},calc,schedule,jfmt,parseJ,addMonths,isoToJ,jToIso};
