@@ -736,6 +736,60 @@ function tablePage(con){
    if(con.sale==='cash')DB.pay.push({id:uid(),conId:con.id,custId:con.custId,date:con.start,amt:con.cash,method:q('#t-dm').value,acct:q('#t-da').value,bank:'',last4:'',ref:'',note:'فروش نقدی',kind:'inst',alloc:[{n:1,amt:con.cash}],created:new Date().toISOString()});
    else if(con.down>0)DB.pay.push({id:uid(),conId:con.id,custId:con.custId,date:con.start,amt:con.down,method:q('#t-dm').value,acct:q('#t-da').value,bank:'',last4:'',ref:'',note:'پیش‌پرداخت',kind:'down',alloc:[],created:new Date().toISOString()});
    recompute(con);save();closePage();closePage();refresh();conOpen(con.id);toast('قرارداد '+fa(con.no)+' ثبت شد')}})}
+
+/* ----- ویرایش قرارداد ----- */
+function conEdit(id){
+ const c=DB.con.find(x=>x.id===id);if(!c||c.void)return;recompute(c);
+ const pays=DB.pay.filter(p=>p.conId===id&&!p.void);
+ const locked=pays.some(p=>p.kind!=='down')||c.sale!=='inst';
+ const W=JSON.parse(JSON.stringify({custId:c.custId,item:c.item,start:c.start,cash:c.cash,down:c.down||0,pct:c.pct||0,count:c.count,inst:c.inst,base:c.base,profit:c.profit,total:c.total}));
+ const U=unit()==='toman'?'تومان':'ریال';
+ const html=`<div class="card"><div class="b" style="margin-bottom:2px">مشخصات</div>
+ <label class="f">مشتری</label><select class="in" id="e-cust">${DB.cust.map(x=>`<option value="${x.id}" ${x.id===W.custId?'selected':''}>${esc(x.name)} — ${fa(x.mobile)}</option>`).join('')}</select>
+ <label class="f">نوع کالا</label><div class="chips" id="e-types">${TYPES.map(t=>`<span class="chip ${t===W.item.type?'on':''}" data-v="${t}">${t}</span>`).join('')}</div>
+ <label class="f">نام / مدل کالا <i>*</i></label><input class="in" id="e-name" value="${esc(W.item.name||'')}">
+ <div class="row" style="gap:8px"><div class="sp"><label class="f">رنگ</label><input class="in" id="e-color" value="${esc(W.item.color||'')}"></div><div class="sp"><label class="f">IMEI / سریال</label><input class="in" id="e-imei" inputmode="numeric" value="${esc(W.item.imei||'')}"></div></div>
+ <label class="f">تاریخ قرارداد</label><input class="in" id="e-start" inputmode="numeric" value="${jInput(W.start)}"></div>
+ ${locked?`<div class="card"><div class="b">مبالغ</div><div class="hint" style="margin-top:6px;line-height:1.9">${c.sale!=='inst'?'در فروش '+(c.sale==='cash'?'نقدی':'مدت‌دار')+' فقط مبلغ و سررسید در جدول پایین قابل تغییر است.':'چون برای این قرارداد قسطی پرداخت شده، قیمت و سود ثابت است. می‌توانی مبلغ و تاریخ اقساط پرداخت‌نشده را در جدول زیر تغییر بدهی، یا اقساط تازه به انتها اضافه کنی.'}</div></div>`
+ :`<div class="card"><div class="b" style="margin-bottom:2px">محاسبهٔ مجدد</div><div class="hint">با تغییر اعداد و زدن «محاسبه»، جدول اقساط از اول ساخته می‌شود.</div>
+ <div class="row" style="gap:8px"><div class="sp"><label class="f">قیمت نقدی (${U})</label><input class="in" id="e-cash" inputmode="numeric" data-money value="${moneyN(W.cash)}"></div><div class="sp"><label class="f">پیش‌پرداخت</label><input class="in" id="e-down" inputmode="numeric" data-money value="${moneyN(W.down)}"></div></div>
+ <div class="row" style="gap:8px"><div class="sp"><label class="f">تعداد اقساط</label><input class="in" id="e-cnt" inputmode="numeric" value="${fa(W.count)}"></div><div class="sp"><label class="f">سود ماهانه (٪)</label><input class="in" id="e-pct" inputmode="decimal" value="${fa(W.pct)}"></div></div>
+ <div style="margin-top:10px"><button class="btn g s" id="e-calc">محاسبه و جایگزینی جدول</button></div></div>`}
+ <div class="card"><div class="row"><div class="b sp">جدول اقساط</div><span class="mut" id="e-sum"></span></div><div class="err" id="e-err"></div><table style="margin-top:6px"><thead><tr><th>#</th><th>سررسید</th><th>مبلغ</th><th></th></tr></thead><tbody id="e-b"></tbody></table>
+ <div class="row" style="margin-top:10px;gap:8px"><span class="bgc"><button class="btn g s" id="e-add">+ قسط به انتها</button><button class="btn g s" id="e-fix">تعدیل در قسط آخر</button></span></div></div>`;
+ openPage('ویرایش قرارداد '+fa(c.no),html,'<button class="btn" data-a="e-ok">ذخیرهٔ تغییرات</button>',el=>{
+  const q=x=>el.querySelector(x);const er=m=>{q('#e-err').textContent=m};
+  const draw=()=>{const last=W.inst.length-1;q('#e-b').innerHTML=W.inst.map((i,k)=>{const done=i.paid>=i.amt&&i.paid>0;return`<tr><td>${fa(i.n)}</td><td><input data-k="${k}" data-f="due" value="${jInput(i.due)}" inputmode="numeric" ${done?'disabled':''}></td><td><input data-k="${k}" data-f="amt" value="${moneyN(i.amt)}" inputmode="numeric" data-money ${done?'disabled':''}></td><td style="width:30px">${done?`<span class="mut">✓</span>`:(k===last&&k>0&&!i.paid?`<button class="ib" style="width:26px;height:26px" data-del="${k}" aria-label="حذف">${IC.trash}</button>`:'')}</td></tr>`}).join('');
+   const sum=W.inst.reduce((t,i)=>t+i.amt,0);q('#e-sum').textContent='جمع: '+money(sum)+(sum!==W.total?' (قبلاً '+money(W.total)+')':'')};draw();
+  q('#e-types').onclick=e=>{const x=e.target.closest('.chip');if(!x)return;W.item.type=x.dataset.v;q('#e-types').querySelectorAll('.chip').forEach(y=>y.classList.toggle('on',y===x))};
+  q('#e-b').addEventListener('change',e=>{const t=e.target,k=+t.dataset.k;if(isNaN(k))return;const i=W.inst[k];
+   if(t.dataset.f==='amt'){const v=Math.max(0,toRial(t.value));if(v<i.paid){toast('مبلغ از پرداخت‌شده کمتر نمی‌شود');}else i.amt=v}
+   else{const d=parseJ(t.value);if(d)i.due=d;else toast('تاریخ نامعتبر')}
+   t.value=t.dataset.f==='amt'?moneyN(i.amt):jInput(i.due);draw()});
+  q('#e-b').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;W.inst.pop();draw()};
+  q('#e-add').onclick=()=>{const l=W.inst[W.inst.length-1];const pt=c.pt||'m',pn=c.pn||1;const due=pt==='w'?addDays(l.due,7):pt==='b'?addDays(l.due,14):pt==='d'?addDays(l.due,pn):addMonths(l.due,pt==='n'?pn:1);W.inst.push({n:l.n+1,due,amt:l.amt,paid:0});draw()};
+  q('#e-fix').onclick=()=>{const l=W.inst[W.inst.length-1];const d=W.total-W.inst.reduce((t,i)=>t+i.amt,0);if(!d)return toast('جمع با مبلغ قبلی برابر است');if(l.amt+d<l.paid)return toast('قسط آخر کمتر از پرداخت‌شده‌اش نمی‌شود');l.amt+=d;draw()};
+  const ec=q('#e-calc');if(ec)ec.onclick=()=>{const o={cash:toRial(q('#e-cash').value),down:toRial(q('#e-down').value),pct:parseFloat(norm(q('#e-pct').value).replace('٫','.'))||0,count:+norm(q('#e-cnt').value)||0,pt:c.pt||'m',pn:c.pn||1,sale:'inst'};
+   if(!o.cash||!o.count)return er('قیمت نقدی و تعداد اقساط را وارد کن');if(o.down>=o.cash)return er('پیش‌پرداخت باید کمتر از قیمت نقدی باشد');if(o.count>120)return er('تعداد اقساط زیاد است');
+   const st=parseJ(q('#e-start').value);if(!st)return er('تاریخ قرارداد نامعتبر است');er('');
+   const r=calc(o);Object.assign(W,{cash:o.cash,down:o.down,pct:o.pct,count:o.count,base:r.base,profit:r.profit,total:r.total,inst:schedule(o,r.total,st)});draw();toast('جدول جدید ساخته شد')};
+  q('[data-a="e-ok"]').onclick=()=>{
+   const name=q('#e-name').value.trim();if(!name)return er('نام کالا را وارد کن');
+   const st=parseJ(q('#e-start').value);if(!st)return er('تاریخ قرارداد نامعتبر است');
+   for(let i=1;i<W.inst.length;i++)if(W.inst[i].due<W.inst[i-1].due)return er('ترتیب تاریخ‌ها باید صعودی باشد');
+   if(W.inst.some(i=>i.amt<=0))return er('مبلغ هر قسط باید بیشتر از صفر باشد');
+   const sum=W.inst.reduce((t,i)=>t+i.amt,0);
+   if(sum!==W.total&&!confirm('جمع اقساط '+money(sum)+' است (قبلاً '+money(W.total)+'). مبلغ کل قرارداد به‌روز شود؟'))return;
+   const cid=q('#e-cust').value;
+   Object.assign(c.item,{type:W.item.type,name,color:q('#e-color').value.trim(),imei:norm(q('#e-imei').value)});
+   c.start=st;c.inst=W.inst;c.total=sum;
+   if(!locked){c.cash=W.cash;c.down=W.down;c.pct=W.pct;c.count=W.count;c.base=W.base}
+   c.profit=c.total-c.base;
+   if(!locked){const dp=DB.pay.find(p=>p.conId===c.id&&p.kind==='down'&&!p.void);
+    if(c.down>0){if(dp){dp.amt=c.down}else DB.pay.push({id:uid(),conId:c.id,custId:cid,date:st,amt:c.down,method:'نقد',acct:(DB.set.accts[0]||{}).id||'',bank:'',last4:'',ref:'',note:'پیش‌پرداخت',kind:'down',alloc:[],created:new Date().toISOString()})}
+    else if(dp)DB.pay=DB.pay.filter(p=>p!==dp)}
+   if(cid!==c.custId){c.custId=cid;DB.pay.forEach(p=>{if(p.conId===c.id)p.custId=cid});DB.chk.forEach(k=>{if(k.conId===c.id)k.custId=cid});(DB.fines||[]).forEach(f=>{if(f.conId===c.id)f.custId=cid})}
+   recompute(c);save();toast('قرارداد ویرایش شد');reopenCon0(c.id)}})}
 function reopenCon0(id){closePage();closePage();refresh();conOpen(id)}
 function reopenCon(id){closePage();closePage();refresh();conOpen(id)}
 function conOpen(id){
@@ -755,10 +809,11 @@ function conOpen(id){
  ${(()=>{const ks=DB.chk.filter(k=>k.conId===id);return ks.length?ks.map(chkCard).join(''):emp('guar','چک یا سفته‌ای ثبت نشده','برای ضمانت یا دریافت قسط می‌توانی ثبت کنی')})()}
  <div data-docs="con:${c.id}"></div><div class="card hb"><div class="b">پرداخت‌ها</div></div>
  ${pays.length?pays.map(p=>`<div class="card row" data-a="pay-open" data-id="${p.id}" style="${p.void?'opacity:.55':''}"><div class="sp"><div class="b">${money(p.amt)}</div><div class="mut">${jfmt(p.date)} · ${esc(p.method)} · ${esc(acctName(p.acct))}</div></div>${p.void?'<span class="pill red">باطل</span>':p.kind==='down'?'<span class="pill">پیش‌پرداخت</span>':''}</div>`).join(''):emp('pay','پرداختی ثبت نشده','با «ثبت پرداخت» یا تیک قسط، اولین دریافتی ثبت می‌شود')}
- ${c.void?'':'<div style="text-align:center;margin:18px 0"><button class="btn r s" data-a="k-void">ابطال قرارداد</button></div>'}`;
+ ${c.void?'':'<div style="display:flex;justify-content:center;margin:18px 0"><span class="bgc"><button class="btn g s fi" data-a="k-edit" style="display:flex;align-items:center;gap:6px"><i style="width:16px;height:16px;display:grid">'+IC.edit+'</i>ویرایش قرارداد</button><span class="dv" style="width:1px;height:20px;background:var(--line)"></span><button class="btn r s" data-a="k-void">ابطال</button></span></div>'}`;
  const foot=c.void?'':(remainAll(c)>0?'<button class="btn" data-a="k-pay">ثبت پرداخت</button><button class="btn g" data-a="k-full">تسویه کامل</button>':'');
  openPage('قرارداد',html,foot,el=>{
   const q=x=>el.querySelector(x);
+  const ed=q('[data-a="k-edit"]');if(ed)ed.onclick=()=>conEdit(c.id);
   const v=q('[data-a="k-void"]');if(v)v.onclick=()=>{if(pays.some(p=>!p.void)){toast('قراردادی که پرداخت دارد باطل نمی‌شود');return}if(confirm('قرارداد باطل شود؟ (حذف نمی‌شود، فقط باطل علامت می‌خورد)')){c.void=true;save();closePage();refresh()}};
   q('[data-a="k-sug"]').onclick=()=>fineSuggest(c.id);
   q('[data-a="k-guar"]').onclick=()=>chkForm(c.id);
@@ -1274,7 +1329,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۳</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۲۴</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
