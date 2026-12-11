@@ -479,10 +479,7 @@ function ring(t,front,fade){if(fade<=0)return;const N=64,R=LY.H*S*.68,th=(t-3.0)
   const f=2.6*R,sc=f/(f-z3);dots.push({x:LX+x3*sc,y:LYc+y*sc*.9-LY.H*S*.02,z:z3,r:Math.max(.6,Math.pow(1-i/N,1.5)*5.4*sc*(S*LY.H/230)+.5),a:Math.pow(1-i/N,1.2)*fade*(.55+.45*clamp(.5+z3/R*.5))})}
  for(const d of dots){if((d.z>=0)!==front)continue;if(front){cx.globalAlpha=d.a*.5;cx.fillStyle='#0a1a46';cx.beginPath();cx.arc(d.x,d.y,d.r*1.7+.6,0,7);cx.fill()}cx.globalAlpha=d.a;cx.fillStyle='#fff';cx.beginPath();cx.arc(d.x,d.y,d.r,0,7);cx.fill()}cx.globalAlpha=1}
 function draw(tt){const t=tt+T_OFF;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,Wd,Hd);
- /* پس‌زمینه سیاه ↔ سرمه‌ای */
- const m=.5-.5*Math.cos(t/2.4*Math.PI*2),c=[lerp(1,12,m),lerp(4,40,m),lerp(10,104,m)].map(Math.round);
- cx.fillStyle='rgb('+c+')';cx.fillRect(0,0,Wd,Hd);ov.style.background='rgb('+c+')';
- const g=cx.createRadialGradient(LX,LYc,0,LX,LYc,Math.max(Wd,Hd)*.7);g.addColorStop(0,'rgba(60,120,230,'+(.06+.24*m)+')');g.addColorStop(1,'rgba(60,120,230,0)');cx.fillStyle=g;cx.fillRect(0,0,Wd,Hd);
+ cx.fillStyle='#000';cx.fillRect(0,0,Wd,Hd);
  const H1=.9,H2=1.55,H3=2.2,TL=2.8,fall=.45,hh=LY.H*S*.5;
  /* دایره ضربه */
  const rip=(x,y,t0,sz)=>{const s=seg(t,t0,t0+.55);if(s>0&&s<1){cx.strokeStyle='rgba(170,205,255,'+(.8*(1-s))+')';cx.lineWidth=2*(1-s)+.5;cx.beginPath();cx.ellipse(x,y,sz*eo(s),sz*eo(s)*.28,0,0,7);cx.stroke()}};
@@ -1718,7 +1715,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۳۶</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۳۷</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
