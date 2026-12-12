@@ -446,6 +446,7 @@ td .dpb{left:4px;width:22px;height:22px}td .dpb svg{width:14px;height:14px}td .d
 .aci .acs{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}
 #k-color+.acd .aci{direction:rtl;text-align:right}
 html.iv #app,html.iv .undo,html.iv .fab,html.iv .busy{display:none!important}
+.railw .r3{margin-top:16px}
 </style>
 </head>
 <body>
@@ -752,7 +753,7 @@ function render(){
  <div class="tabs">${['today','cust','con','chk','set'].map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}" style="position:relative">${ICO[k]}<span>${TT[k]}</span>${k==='today'&&todayCount()?`<i style="position:absolute;top:4px;right:calc(50% - 20px);background:var(--red);color:#fff;border:2px solid var(--card);font-style:normal;font-size:10.5px;border-radius:9px;min-width:17px;padding:0 4px;line-height:17px">${fa(todayCount())}</i>`:''}</button>`).join('')}</div>
  ${(tab==='cust'||tab==='con'||tab==='chk')?'<button class="fab" data-a="'+(tab==='cust'?'cust-new':tab==='con'?'con-new':'chk-new')+'" aria-label="'+FL[tab]+'"><span class="fl">'+FL[tab]+'</span><span class="fc">'+ICO[tab]+'</span></button>':''}`;
  $('#bd').dataset.view=tab;({today:vToday,cust:vCust,con:vCon,chk:vChk,set:vSet})[tab]($('#bd'));
- app.insertAdjacentHTML('beforeend',`<div class="railw"><div class="rail">${[['qa-sale',QIg.sale,'فروش جدید'],['qa-pay',QIg.pay,'ثبت پرداخت'],['qa-cust',QIg.cust,'مشتری جدید'],['cal',IC.cal,'تقویم اقساط'],['hub',QIg.rep||ICO.chk,'گزارش‌ها']].map(([a,i,t])=>`<button class="rb" data-a="${a}" data-tip="${t}" aria-label="${t}">${i}</button>`).join('')}<span class="sp"></span><button class="rb" data-a="set-open" data-id="data" data-tip="پشتیبان‌گیری" aria-label="پشتیبان">${BKI}</button></div><div class="rail r2">${[['inv-panel',INVI,'سرمایه‌گذاران'],['pay-panel',QIg.pay,'پرداختی‌ها'],['acct-panel',BANKI,'حساب‌های بانکی']].map(([a,i,t])=>`<button class="rb" data-a="${a}" data-tip="${t}" aria-label="${t}">${i}</button>`).join('')}</div></div>`);
+ app.insertAdjacentHTML('beforeend',`<div class="railw"><div class="rail">${[['qa-sale',QIg.sale,'فروش جدید'],['qa-pay',QIg.pay,'ثبت پرداخت'],['qa-cust',QIg.cust,'مشتری جدید'],['cal',IC.cal,'تقویم اقساط'],['hub',QIg.rep||ICO.chk,'گزارش‌ها']].map(([a,i,t])=>`<button class="rb" data-a="${a}" data-tip="${t}" aria-label="${t}">${i}</button>`).join('')}<span class="sp"></span><button class="rb" data-a="set-open" data-id="data" data-tip="پشتیبان‌گیری" aria-label="پشتیبان">${BKI}</button></div><div class="rail r2">${[['inv-panel',INVI,'سرمایه‌گذاران'],['pay-panel',QIg.pay,'پرداختی‌ها'],['acct-panel',BANKI,'حساب‌های بانکی']].map(([a,i,t])=>`<button class="rb" data-a="${a}" data-tip="${t}" aria-label="${t}">${i}</button>`).join('')}</div><div class="rail r3">${[['stf-panel',STI,'پرسنل'],['ref-panel',RFI,'معرفین']].map(([a,i,t])=>`<button class="rb" data-a="${a}" data-tip="${t}" aria-label="${t}">${i}</button>`).join('')}</div></div>`);
  stack.forEach(p=>{p.el.classList.add('noa');if(p.el._mxo)app.appendChild(p.el._mxo);app.appendChild(p.el);if(p.el._draw)p.el._draw()})}
 
 /* ----- مدارک تصویری (IndexedDB) ----- */
@@ -902,11 +903,11 @@ function custForm(c,onDone){
  const f=(id,l,v,req,ph,im)=>`<label class="f">${l}${req?' <i>*</i>':''}</label><input class="in" id="${id}" value="${esc(v||'')}" placeholder="${ph||''}" ${im?'inputmode="'+im+'"':''}>`;
  const html=f('c-name','نام و نام خانوادگی',c.name,1)+f('c-mob','شمارهٔ موبایل',c.mobile,1,'۰۹۱۲...','tel')+f('c-nid','کد ملی',c.nid,1,'','numeric')
  +f('c-mob2','موبایل دوم / ضامن',c.mobile2,0,'','tel')+f('c-tel','تلفن ثابت',c.tel,0,'','tel')+f('c-job','شغل',c.job)+f('c-addr','نشانی',c.addr)
- +f('c-post','کد پستی',c.postal,0,'۱۰ رقم','numeric')+f('c-ref','معرف',c.ref)+`<label class="f">یادداشت</label><textarea class="in" id="c-note" rows="3">${esc(c.note||'')}</textarea><div class="err" id="c-err"></div>`;
- openPage(c.id?'ویرایش مشتری':'مشتری جدید',html,'<button class="btn" data-a="c-save">ذخیره</button>',el=>{
+ +f('c-post','کد پستی',c.postal,0,'۱۰ رقم','numeric')+cRefHtml(c)+`<label class="f">یادداشت</label><textarea class="in" id="c-note" rows="3">${esc(c.note||'')}</textarea><div class="err" id="c-err"></div>`;
+ openPage(c.id?'ویرایش مشتری':'مشتری جدید',html,'<button class="btn" data-a="c-save">ذخیره</button>',el=>{cRefBind(el,c);
   el.querySelector('[data-a="c-save"]').onclick=()=>{
    const v=id=>el.querySelector('#'+id).value.trim();
-   const o={name:v('c-name'),mobile:norm(v('c-mob')),nid:norm(v('c-nid')),mobile2:norm(v('c-mob2')),tel:norm(v('c-tel')),job:v('c-job'),addr:v('c-addr'),postal:norm(v('c-post')),ref:v('c-ref'),note:v('c-note')};
+   const o={name:v('c-name'),mobile:norm(v('c-mob')),nid:norm(v('c-nid')),mobile2:norm(v('c-mob2')),tel:norm(v('c-tel')),job:v('c-job'),addr:v('c-addr'),postal:norm(v('c-post')),note:v('c-note')};Object.assign(o,cRefRead(el));
    const er=m=>{el.querySelector('#c-err').textContent=m};
    if(!o.name)return er('نام را وارد کن');
    if(!/^09\d{9}$/.test(o.mobile))return er('موبایل باید ۱۱ رقم و با ۰۹ شروع شود');
@@ -1111,7 +1112,7 @@ function conForm(custId,tpl){
 function commitCon(con,dm,da,np){
  const gk=con._gk;delete con._gk;if(con.method==='note'&&con.first)DB.set.noteFirst=con.first;
  DB.seq=(DB.seq||0)+1;con.no=String(DB.seq).padStart(4,'0');con.created=new Date().toISOString();
- DB.con.push(con);
+ DB.con.push(con);addCommission(con);
  if(con.sale==='cash')DB.pay.push({id:uid(),conId:con.id,custId:con.custId,date:con.start,amt:con.cash,method:dm,acct:da,bank:'',last4:'',ref:'',note:'فروش نقدی',kind:'inst',alloc:[{n:1,amt:con.cash}],created:new Date().toISOString()});
  else if(con.down>0)DB.pay.push({id:uid(),conId:con.id,custId:con.custId,date:con.start,amt:con.down,method:dm,acct:da,bank:'',last4:'',ref:'',note:'پیش‌پرداخت',kind:'down',alloc:[],created:new Date().toISOString()});
  recompute(con);save();try{localStorage.removeItem('inst_draft_con')}catch(e){}
@@ -1221,7 +1222,7 @@ function conOpen(id){
   const dk=q('[data-a="k-del"]');if(dk)dk.onclick=async()=>{if(!c.void)return;if(!confirm('قرارداد '+fa(c.no)+' برای همیشه حذف شود؟\nهمهٔ پرداخت‌های باطل، جریمه‌ها، چک‌ها، پیامک‌ها و مدارک آن هم پاک می‌شود و برگشتی ندارد (فقط با «بازگردانی» فوراً).'))return;
    const dids=DB.docs.filter(d=>d.owner==='con'&&d.oid===c.id).map(d=>d.id);
    DB.pay=DB.pay.filter(x=>x.conId!==c.id);DB.fines=DB.fines.filter(x=>x.conId!==c.id);DB.chk=DB.chk.filter(x=>x.conId!==c.id);DB.sms=DB.sms.filter(x=>x.conId!==c.id);DB.docs=DB.docs.filter(d=>!dids.includes(d.id));
-   Object.keys(DB.snz||{}).forEach(k=>{if(k.indexOf(c.id+':')===0)delete DB.snz[k]});DB.con=DB.con.filter(x=>x.id!==c.id);
+   Object.keys(DB.snz||{}).forEach(k=>{if(k.indexOf(c.id+':')===0)delete DB.snz[k]});DB.con=DB.con.filter(x=>x.id!==c.id);DB.cmn=DB.cmn.filter(x=>x.conId!==c.id);
    for(const i of dids){try{await idbDel(i)}catch(e){}}
    logRaw('قرارداد باطل‌شدهٔ '+fa(c.no)+' برای همیشه حذف شد');save();closePage();refresh();toast('قرارداد حذف شد')};
   q('[data-a="k-sug"]').onclick=()=>fineSuggest(c.id);
@@ -1670,7 +1671,7 @@ function mergeIn(d){
  d.cust.forEach(c=>{if(ids.has(c.id)){cmap[c.id]=c.id;return}if(nids[c.nid]){cmap[c.id]=nids[c.nid];return}DB.cust.push(c);cmap[c.id]=c.id;n++});
  const nos=new Set(DB.con.map(c=>c.no));const cids=new Set(DB.con.map(c=>c.id));let seq=Math.max(DB.seq||0,d.seq||0);
  d.con.forEach(c=>{if(cids.has(c.id))return;c.custId=cmap[c.custId]||c.custId;if(nos.has(c.no)){seq++;c.no=String(seq).padStart(4,'0')}nos.add(c.no);DB.con.push(c);n++});DB.seq=seq;
- [['pay'],['fines'],['chk'],['sms'],['docs']].forEach(([k])=>{const have=new Set((DB[k]||[]).map(x=>x.id));(d[k]||[]).forEach(x=>{if(have.has(x.id))return;if(x.custId)x.custId=cmap[x.custId]||x.custId;if(k==='docs'&&x.owner==='cust')x.oid=cmap[x.oid]||x.oid;DB[k]=DB[k]||[];DB[k].push(x);n++})});
+ [['pay'],['fines'],['chk'],['sms'],['docs'],['stf'],['rfr'],['att'],['cmn'],['spy'],['sex']].forEach(([k])=>{const have=new Set((DB[k]||[]).map(x=>x.id));(d[k]||[]).forEach(x=>{if(have.has(x.id))return;if(x.custId)x.custId=cmap[x.custId]||x.custId;if(k==='docs'&&x.owner==='cust')x.oid=cmap[x.oid]||x.oid;DB[k]=DB[k]||[];DB[k].push(x);n++})});
  DB.con.forEach(recompute);return n}
 function csvDl(name,rows){const q=v=>'"'+String(v==null?'':v).replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/"/g,'""')+'"';dlBlob(name+'-'+todayIso()+'.csv',new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))}
 function xlExport(k){
@@ -1747,10 +1748,10 @@ function setPage(c){
   el._draw=()=>{bd.innerHTML=C.html();fieldify(bd);C.bind(el,el._draw)};el._draw();stack[stack.length-1].draw=el._draw})}
 function vSet(b){
  const L=(a,id,ic,t,sub)=>`<div class="lr tap" data-a="${a}" data-id="${id}"><span class="av">${SIC[ic]}</span><div class="tx"><b>${t}</b><small>${sub}</small></div>${ICO.fw}</div>`;
- b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
+ b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۴۵</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۴۷</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
@@ -1759,7 +1760,7 @@ function acctForm(){
   el.querySelector('[data-a="a-save"]').onclick=()=>{const v=i=>el.querySelector(i).value.trim();const bank=v('#a-bank'),own=v('#a-own'),num=norm(v('#a-num'));
    DB.set.accts.push({id:uid(),bank,owner:own,num,name:v('#a-name')||(bank+(num?' '+num.slice(-4):''))});save();closePage();render();invPanelRefresh()}})}
 function applyTheme(){applyLook();const t=DB.set.theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--head').trim()||'#1b2b8c'}
-function load0(){uCur=null;DB.inv=DB.inv||[];DB.stl=DB.stl||[];if(!DB.inv.some(x=>x.self))DB.inv.unshift({id:'self',name:'سیب‌لند (خودمان)',kind:'person',self:true,rate:null,meth:'chk',first:0,cap:0,capM:12});DB.set=Object.assign({},DEF.set,DB.set);DB.set.pct=Object.assign({},DEF.set.pct,DB.set.pct);DB.pay=DB.pay||[];DB.docs=DB.docs||[];DB.log=DB.log||[];DB.fines=DB.fines||[];DB.chk=DB.chk||[];DB.sms=DB.sms||[];DB.snz=DB.snz||{};if(!DB.set.tpl)DB.set.tpl=DEF.set.tpl;['terms','ctpl'].forEach(k=>{if(DB.set[k]==null)DB.set[k]=DEF.set[k]});if(!DB.set.accts||!DB.set.accts.some(a=>a.id==='cash'))DB.set.accts=[DEF.set.accts[0]].concat(DB.set.accts||[]);DB.con.forEach(recompute);applyTheme()}
+function load0(){uCur=null;['stf','rfr','att','cmn','spy','sex'].forEach(k=>{DB[k]=DB[k]||[]});DB.inv=DB.inv||[];DB.stl=DB.stl||[];if(!DB.inv.some(x=>x.self))DB.inv.unshift({id:'self',name:'سیب‌لند (خودمان)',kind:'person',self:true,rate:null,meth:'chk',first:0,cap:0,capM:12});DB.set=Object.assign({},DEF.set,DB.set);DB.set.pct=Object.assign({},DEF.set.pct,DB.set.pct);DB.pay=DB.pay||[];DB.docs=DB.docs||[];DB.log=DB.log||[];DB.fines=DB.fines||[];DB.chk=DB.chk||[];DB.sms=DB.sms||[];DB.snz=DB.snz||{};if(!DB.set.tpl)DB.set.tpl=DEF.set.tpl;['terms','ctpl'].forEach(k=>{if(DB.set[k]==null)DB.set[k]=DEF.set[k]});if(!DB.set.accts||!DB.set.accts.some(a=>a.id==='cash'))DB.set.accts=[DEF.set.accts[0]].concat(DB.set.accts||[]);DB.con.forEach(recompute);applyTheme()}
 {const _o=load0;load0=function(){_o();LAST=snap()}}
 /* ===== سرمایه‌گذاران، مقصد پرداخت و تسویه ===== */
 const kvh=(l,v)=>v?`<div class="row" style="padding:5px 0"><span class="mut" style="width:110px">${l}</span><span class="sp">${v}</span></div>`:'';
@@ -1820,7 +1821,7 @@ const ivUrl=tok=>location.href.split(/[?#]/)[0]+'?r='+(DB.set.chg||0)+'#iv='+tok
 const ghClean=v=>String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\x21-\x7e]/g,'');
 const ghTok=()=>{try{return ghClean(localStorage.getItem('inst_ghtok'))}catch(e){return''}};
 const ghH=()=>({'Authorization':'Bearer '+ghTok(),'Accept':'application/vnd.github+json','Content-Type':'application/json'});
-const ivErr=e=>{const m=String(e&&e.message||e);return /Failed to fetch|NetworkError|Load failed|abort/i.test(m)?'سرویس در دسترس نیست (احتمالاً فیلتر است یا اینترنت قطع است).':m==='noid'?'سرویس پاسخ نامعتبر داد.':/401|403/.test(m)?'توکن گیت‌هاب نامعتبر است یا مجوز gist ندارد.':'خطای سرویس: '+m};
+const ivErr=e=>{const m=String(e&&e.message||e);return /Failed to fetch|NetworkError|Load failed|abort/i.test(m)?'سرویس در دسترس نیست (احتمالاً فیلتر است یا اینترنت قطع است).':m==='noid'?'سرویس پاسخ نامعتبر داد.':/401|403|404/.test(m)?'گیت‌هاب خطای '+fa(m.replace(/\D/g,''))+' داد: توکن اشتباه/ناقص است یا مجوز gist ندارد. یک توکن Classic با تیک gist بساز.':'خطای سرویس: '+m};
 async function ivPublish(id){const body=JSON.stringify(ivSnap(id)),sh=DB.set.ivShares||(DB.set.ivShares={});
  if(ghTok()){const gb=JSON.stringify({description:'account',public:false,files:{'p.json':{content:body}}});
   if(sh[id]&&sh[id][0]==='g'){const r=await ivFetch('https://api.github.com/gists/'+sh[id].slice(1),{method:'PATCH',headers:ghH(),body:gb});if(r.ok)return sh[id];if(r.status!==404)throw new Error('http '+r.status)}
@@ -1873,6 +1874,149 @@ async function ivBoot(tok){document.documentElement.classList.add('iv');
  const box=document.createElement('div');box.id='ivv';box.style.cssText='position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--fg);overflow:auto;direction:rtl';box.innerHTML='<div style="padding:40px;text-align:center" class="mut">در حال بارگذاری…</div>';document.body.appendChild(box);
  try{let d;if(/^[zj][A-Za-z0-9_-]{16,}$/.test(tok))d=await ivUnpack(tok);else if(/^g[0-9a-f]{20,}$/.test(tok)){const r=await ivFetch('https://api.github.com/gists/'+tok.slice(1),{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json(),f=j.files&&j.files['p.json'];d=JSON.parse(f.truncated?await(await ivFetch(f.raw_url)).text():f.content)}else{const r=await ivFetch(IV_API+'/'+tok,{headers:{Accept:'application/json'}});if(!r.ok)throw 0;d=await r.json()}
   document.title='قراردادهای '+d.name;ivRender(box,d)}catch(e){box.innerHTML='<div style="padding:40px;text-align:center">لینک معتبر نیست یا باز نشد. از صاحب حساب لینک جدید بخواه.</div>'}}
+/* ===== پرسنل و معرفین ===== */
+const STI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.600 3.100-6 7-6s7 2.400 7 6"/><path d="M9.500 16.500l2.500 2 2.500-2"/></svg>';
+const RFI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17.500" cy="9" r="2.500"/><path d="M3 19c0-3 2.700-5 6-5s6 2 6 5"/><path d="M15.500 14.200c3 .200 5.500 1.800 5.500 4.800"/></svg>';
+const PTL={m:'ماهانه',w:'هفتگی',d:'روزانه'};
+const stfList=()=>DB.stf.filter(x=>!x.off);
+const sName=(w,id)=>{const x=(w==='s'?DB.stf:DB.rfr).find(y=>y.id===id);return x?x.name:'—'};
+const fmtMin=m=>fa(Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0'));
+const parseT=v=>{const m=norm(String(v||'')).replace(/[٫.]/g,':').match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;const h=+m[1],n=+m[2];return h>23||n>59?null:h*60+n};
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const tStr=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const curJ=()=>{const j=isoToJ(todayIso());return{y:j[0],m:j[1]}};
+const monthRange=(y,m)=>[jToIso(y,m,1),jToIso(y,m,jLen(y,m))];
+const shiftM=(y,m,d)=>{m+=d;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return{y,m}};
+const refOfCust=cid=>{const c=DB.cust.find(x=>x.id===cid);if(!c||!c.refId)return null;const p=(c.refT==='s'?DB.stf:DB.rfr).find(x=>x.id===c.refId);return p?{p,t:c.refT}:null};
+const comCalc=(p,con)=>{if(!p||!p.com||!p.com.on)return 0;const b=p.com.base==='profit'?(con.profit||0):(con.cash||0);return p.com.kind==='pct'?Math.round(b*(p.com.v||0)/100):Math.round(p.com.v||0)};
+function addCommission(con){const r=refOfCust(con.custId);if(!r)return;const a=comCalc(r.p,con);if(a>0)DB.cmn.push({id:uid(),who:r.t,wid:r.p.id,conId:con.id,amt:a,date:con.start||todayIso(),created:new Date().toISOString()})}
+const cmnOf=(w,id)=>DB.cmn.filter(x=>x.who===w&&x.wid===id&&DB.con.some(c=>c.id===x.conId&&!c.void));
+function stfMonth(s,y,m){const[a,b]=monthRange(y,m),inM=d=>d>=a&&d<=b,pay=s.pay||{type:'m',amt:0},wh=s.wh||{},std=wh.on?(wh.hours||8)*60:0,dl=jLen(y,m);
+ const R={base:0,ded:0,short:0,lvUsed:0,com:0,exp:0,paid:0,days:0,gross:0,active:!(s.start&&b<s.start)};
+ const recs=DB.att.filter(x=>x.sid===s.id&&inM(x.date));
+ R.com=cmnOf('s',s.id).filter(x=>inM(x.date)).reduce((t,x)=>t+x.amt,0);R.exp=DB.sex.filter(x=>x.sid===s.id&&inM(x.date)).reduce((t,x)=>t+x.amt,0);R.paid=DB.spy.filter(x=>x.who==='s'&&x.wid===s.id&&inM(x.date)).reduce((t,x)=>t+x.amt,0);
+ if(!R.active){R.gross=R.com+R.exp;return R}
+ let shortM=0;if(std){recs.forEach(x=>{if(x.type==='work'&&x.min!=null)shortM+=Math.max(0,std-x.min);else if(x.type==='absent')shortM+=std})}
+ const lv=(wh.lv||0)*60;R.short=shortM;R.lvUsed=Math.min(shortM,lv);const dedM=wh.ded?Math.max(0,shortM-lv):0;
+ if(pay.type==='d'){R.days=recs.filter(x=>x.type==='work'||x.type==='leave').length;R.base=R.days*pay.amt;R.ded=std?Math.round(dedM/std*pay.amt):0}
+ else{R.base=pay.type==='w'?Math.round(pay.amt*dl/7):pay.amt;const wd=pay.type==='w'?6*dl/7:(wh.wd||26);R.ded=std?Math.round(dedM/(wd*std)*R.base):0}
+ R.gross=R.base-R.ded+R.com+R.exp;return R}
+function stfLife(s){const cur=curJ();let first=[...DB.att.filter(x=>x.sid===s.id).map(x=>x.date),...DB.spy.filter(x=>x.who==='s'&&x.wid===s.id).map(x=>x.date),...DB.sex.filter(x=>x.sid===s.id).map(x=>x.date),...cmnOf('s',s.id).map(x=>x.date),s.start||'',(s.created||'').slice(0,10)].filter(Boolean).sort()[0]||todayIso();
+ let[y,m]=isoToJ(first),g=0,p=0,n=0;while((y<cur.y||(y===cur.y&&m<=cur.m))&&n++<240){const r=stfMonth(s,y,m);g+=r.gross;({y,m}=shiftM(y,m,1))}
+ p=DB.spy.filter(x=>x.who==='s'&&x.wid===s.id).reduce((t,x)=>t+x.amt,0);return{gross:g,paid:p,bal:g-p}}
+function refLife(r){const e=cmnOf('r',r.id).reduce((t,x)=>t+x.amt,0),p=DB.spy.filter(x=>x.who==='r'&&x.wid===r.id).reduce((t,x)=>t+x.amt,0);return{gross:e,paid:p,bal:e-p}}
+const chipPick=(box,cb)=>box.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');cb&&cb(c.dataset.v)};
+const chipVal=(el,id)=>{const c=el.querySelector(id+' .chip.on');return c?c.dataset.v:''};
+const chipsH=(id,arr,cur)=>`<div class="chips" id="${id}">${arr.map(([v,l])=>`<span class="chip${cur===v?' on':''}" data-v="${v}">${l}</span>`).join('')}</div>`;
+const redrawTop=()=>{const t=stack[stack.length-1];if(t&&t.el._rd)t.el._rd()};
+function wirePage(el,draw,handlers){el._rd=draw;draw();el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const h=handlers[b.dataset.x];if(h){e.stopPropagation();h(b.dataset.id,b)}})}
+const comTxt=p=>!p.com||!p.com.on?'بدون پورسانت':(p.com.kind==='pct'?fa(p.com.v)+'٪ از '+(p.com.base==='profit'?'سود':'قیمت نقدی'):money(p.com.v)+' از هر فروش');
+const comFields=(c,pfx)=>`<div class="chips" id="${pfx}k">${[['amt','مبلغ ثابت'],['pct','درصدی']].map(([v,l])=>`<span class="chip${(c.kind||'amt')===v?' on':''}" data-v="${v}">${l}</span>`).join('')}</div>
+ <label class="f" id="${pfx}vl">${(c.kind||'amt')==='pct'?'درصد پورسانت از هر فروش':'مبلغ پورسانت از هر فروش ('+(unit()==='toman'?'تومان':'ریال')+')'}</label><input class="in" id="${pfx}v" inputmode="decimal" value="${c.kind==='pct'?fa(c.v||''):(c.v?moneyN(c.v):'')}">
+ <label class="f">محاسبهٔ درصد بر اساس</label>${chipsH(pfx+'b',[['cash','قیمت نقدی کالا'],['profit','سود قرارداد']],c.base||'cash')}`;
+const comRead=(el,pfx)=>{const kind=chipVal(el,'#'+pfx+'k')||'amt',raw=el.querySelector('#'+pfx+'v').value;const v=kind==='pct'?(parseFloat(norm(raw).replace('٫','.'))||0):toRial(raw);return{kind,v,base:chipVal(el,'#'+pfx+'b')||'cash'}};
+const comBind=(el,pfx)=>chipPick(el.querySelector('#'+pfx+'k'),v=>{el.querySelector('#'+pfx+'vl').textContent=v==='pct'?'درصد پورسانت از هر فروش':'مبلغ پورسانت از هر فروش ('+(unit()==='toman'?'تومان':'ریال')+')';el.querySelector('#'+pfx+'v').value=''});
+/* ---- لیست پرسنل ---- */
+function stfPage(){const cur=curJ();
+ openPage('پرسنل','<div class="stw"></div>','<button class="btn g" data-x="rep" style="flex:1">گزارش</button><button class="btn" data-x="new" style="flex:2">+ پرسنل جدید</button>',el=>{
+  wirePage(el,()=>{const w=el.querySelector('.stw'),L=stfList();let owe=0;const rows=L.map(s=>{const r=stfMonth(s,cur.y,cur.m),l=stfLife(s);owe+=Math.max(0,l.bal);return`<div class="card row" data-x="open" data-id="${s.id}" style="cursor:pointer"><div class="sp"><div class="b">${esc(s.name)}${s.role?` <span class="mut" style="font-weight:400">· ${esc(s.role)}</span>`:''}</div><div class="mut" style="font-size:12.5px">${PTL[(s.pay||{}).type||'m']} ${money((s.pay||{}).amt||0)}${s.wh&&s.wh.on?' · ساعت کاری':''}</div></div><div style="text-align:left"><div class="b" style="font-size:13.5px;color:var(--${l.bal>0?'red':'green'})">${money(Math.abs(l.bal))}</div><div class="mut" style="font-size:11.5px">${l.bal>0?'بدهکاریم':l.bal<0?'بستانکاریم':'تسویه'}</div></div></div>`}).join('');
+   w.innerHTML=`<div class="card"><div class="sum"><div><span class="mut">پرسنل</span><b>${fa(L.length)}</b></div><div><span class="mut">جمع بدهی به پرسنل</span><b>${money(owe)}</b></div></div></div><div style="margin-top:12px">${rows||emp('cust','پرسنلی ثبت نشده','با «+ پرسنل جدید» شروع کن')}</div>`},{
+   new:()=>stfForm(),rep:()=>stfReport(),open:id=>stfOpen(id)})})}
+function stfForm(old,cb){const s=old||{pay:{type:'m',amt:0},wh:{on:false,hours:8,ded:true,lv:0,wd:26},com:{on:false,kind:'amt',v:0,base:'cash'}},wh=s.wh||{},cm=s.com||{};
+ const html=`<label class="f">نام و نام خانوادگی <i>*</i></label><input class="in" id="sf-n" value="${esc(s.name||'')}"><label class="f">سمت</label><input class="in" id="sf-r" value="${esc(s.role||'')}" placeholder="مثلاً فروشنده">
+ <label class="f">موبایل</label><input class="in" id="sf-m" inputmode="tel" value="${esc(s.mobile||'')}"><label class="f">کد ملی</label><input class="in" id="sf-i" inputmode="numeric" value="${esc(s.nid||'')}"><label class="f">تاریخ شروع کار</label><input class="in" id="sf-s" inputmode="numeric" value="${jInput(s.start||todayIso())}">
+ <div class="hd3" style="margin-top:16px">حقوق</div>${chipsH('sf-t',[['m','ماهانه'],['w','هفتگی'],['d','روزانه']],(s.pay||{}).type||'m')}
+ <label class="f" id="sf-al">مبلغ حقوق (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="sf-a" inputmode="numeric" data-money value="${(s.pay||{}).amt?moneyN(s.pay.amt):''}">
+ <div class="hd3" style="margin-top:16px">ساعت کاری</div><div class="chips" id="sf-wo"><span class="chip${wh.on?'':' on'}" data-v="0">غیرفعال</span><span class="chip${wh.on?' on':''}" data-v="1">فعال (ثبت ورود و خروج)</span></div>
+ <div id="sf-wb" style="display:${wh.on?'':'none'}"><label class="f">ساعت کاری هر روز</label><input class="in" id="sf-h" inputmode="decimal" value="${fa(wh.hours||8)}">
+ <label class="f">کمبود ساعت</label>${chipsH('sf-d',[['1','از حقوق کم شود'],['0','کم نشود']],wh.ded===false?'0':'1')}
+ <label class="f">مرخصی ماهانه (ساعت) — تا این مقدار کمبود، کسر نمی‌شود</label><input class="in" id="sf-l" inputmode="decimal" value="${fa(wh.lv||0)}">
+ <label class="f">تعداد روز کاری در ماه (برای نرخ ساعتی)</label><input class="in" id="sf-w" inputmode="numeric" value="${fa(wh.wd||26)}"><div class="mut" style="font-size:12px;margin-top:4px">روزهایی که چیزی ثبت نشده کسر نمی‌شوند؛ فقط «غیبت» و ساعت‌های کمتر از حد ثبت‌شده.</div></div>
+ <div class="hd3" style="margin-top:16px">پورسانت فروش (برای مشتری‌هایی که معرفش این فرد است)</div><div class="chips" id="sf-co"><span class="chip${cm.on?'':' on'}" data-v="0">ندارد</span><span class="chip${cm.on?' on':''}" data-v="1">دارد</span></div>
+ <div id="sf-cb" style="display:${cm.on?'':'none'}">${comFields(cm,'sc-')}</div><label class="f">یادداشت</label><input class="in" id="sf-o" value="${esc(s.note||'')}"><div class="err" id="sf-e"></div>`;
+ openPage(old?'ویرایش پرسنل':'پرسنل جدید',html,'<button class="btn" data-a="sf-ok">ذخیره</button>',el=>{const q=x=>el.querySelector(x);
+  chipPick(q('#sf-t'),v=>{q('#sf-al').firstChild.textContent=(v==='m'?'حقوق ماهانه':v==='w'?'حقوق هفتگی':'حقوق روزانه')+' ('+(unit()==='toman'?'تومان':'ریال')+') '});chipPick(q('#sf-wo'),v=>q('#sf-wb').style.display=v==='1'?'':'none');chipPick(q('#sf-d'));chipPick(q('#sf-co'),v=>q('#sf-cb').style.display=v==='1'?'':'none');comBind(el,'sc-');
+  q('[data-a="sf-ok"]').onclick=()=>{const er=m=>q('#sf-e').textContent=m,name=q('#sf-n').value.trim(),amt=toRial(q('#sf-a').value),st=parseJ(q('#sf-s').value);
+   if(!name)return er('نام را وارد کن');if(!amt)return er('مبلغ حقوق را وارد کن');if(!st)return er('تاریخ شروع نامعتبر است');
+   const num=(id,d)=>parseFloat(norm(q(id).value).replace('٫','.'))||d;
+   const o={name,role:q('#sf-r').value.trim(),mobile:norm(q('#sf-m').value),nid:norm(q('#sf-i').value),start:st,note:q('#sf-o').value.trim(),pay:{type:chipVal(el,'#sf-t')||'m',amt},
+    wh:{on:chipVal(el,'#sf-wo')==='1',hours:num('#sf-h',8),ded:chipVal(el,'#sf-d')!=='0',lv:num('#sf-l',0),wd:num('#sf-w',26)},com:Object.assign({on:chipVal(el,'#sf-co')==='1'},comRead(el,'sc-'))};
+   if(old)Object.assign(old,o);else DB.stf.push(Object.assign({id:uid(),created:new Date().toISOString()},o));save();closePage();redrawTop();if(cb)cb();toast('ذخیره شد')}})}
+/* ---- پروندهٔ پرسنل ---- */
+function stfOpen(id,ym){const s0=DB.stf.find(x=>x.id===id);if(!s0)return;let{y,m}=ym||curJ();
+ openPage(s0.name,'<div class="stw"></div>','<button class="btn g" data-x="edit" style="flex:1">ویرایش</button><button class="btn r" data-x="del" style="flex:1">حذف</button>',el=>{
+  const S=()=>DB.stf.find(x=>x.id===id),a=curJ(),todayI=todayIso();
+  const H={edit:()=>stfForm(S()),del:()=>{const s=S();if(!confirm('«'+s.name+'» و همهٔ حضور، هزینه و پرداخت‌هایش برای همیشه حذف شود؟\n(با «بازگردانی» فوراً برمی‌گردد)'))return;DB.att=DB.att.filter(x=>x.sid!==id);DB.sex=DB.sex.filter(x=>x.sid!==id);DB.spy=DB.spy.filter(x=>!(x.who==='s'&&x.wid===id));DB.cmn=DB.cmn.filter(x=>!(x.who==='s'&&x.wid===id));DB.cust.forEach(c=>{if(c.refT==='s'&&c.refId===id){c.refId='';c.refT=''}});DB.stf=DB.stf.filter(x=>x.id!==id);save();closePage();redrawTop();toast('حذف شد')},
+   prev:()=>{({y,m}=shiftM(y,m,-1));el._rd()},next:()=>{({y,m}=shiftM(y,m,1));el._rd()},
+   in:()=>{const s=S(),r=DB.att.find(x=>x.sid===id&&x.date===todayI);if(r&&r.in!=null)return toast('ورود امروز قبلاً ثبت شده');const t=parseT(nowT());if(r){r.in=t;r.type='work'}else DB.att.push({id:uid(),sid:id,date:todayI,type:'work',in:t,out:null,min:null});save();el._rd();toast('ورود ثبت شد '+fa(nowT()))},
+   out:()=>{const r=DB.att.find(x=>x.sid===id&&x.date===todayI&&x.type==='work');if(!r||r.in==null)return toast('اول ورود را ثبت کن');const t=parseT(nowT());r.out=t;r.min=t>=r.in?t-r.in:t+1440-r.in;save();el._rd();toast('خروج ثبت شد '+fa(nowT()))},
+   att:()=>attForm(id),exp:()=>expForm(id),pay:()=>spyForm('s',id),
+   da:i=>{if(confirm('این رکورد حذف شود؟')){DB.att=DB.att.filter(x=>x.id!==i);save();el._rd()}},de:i=>{if(confirm('این هزینه حذف شود؟')){DB.sex=DB.sex.filter(x=>x.id!==i);save();el._rd()}},dp:i=>{if(confirm('این پرداخت حذف شود؟')){DB.spy=DB.spy.filter(x=>x.id!==i);save();el._rd()}}};
+  wirePage(el,()=>{const s=S();if(!s)return;const r=stfMonth(s,y,m),l=stfLife(s),[d0,d1]=monthRange(y,m),inM=d=>d>=d0&&d<=d1,wh=s.wh||{},pay=s.pay||{};
+   const atts=DB.att.filter(x=>x.sid===id&&inM(x.date)).sort((p,q)=>p.date<q.date?1:-1),cms=cmnOf('s',id).filter(x=>inM(x.date)),exs=DB.sex.filter(x=>x.sid===id&&inM(x.date)),pys=DB.spy.filter(x=>x.who==='s'&&x.wid===id&&inM(x.date)),isCur=y===a.y&&m===a.m;
+   const AT={work:'کار',leave:'مرخصی',absent:'غیبت'},sec=(t,b)=>b?`<div class="b" style="margin:16px 4px 6px">${t}</div>${b}`:'';
+   const rowc=(l,sub,amt,x,id2,col)=>`<div class="card row" data-x="${x}" data-id="${id2}" style="cursor:pointer"><div class="sp"><div class="b" style="font-size:14px">${l}</div><div class="mut" style="font-size:12.5px">${sub}</div></div><b style="${col||''}">${amt}</b></div>`;
+   el.querySelector('.stw').innerHTML=`<div class="card"><div class="mut" style="line-height:1.9">${esc(s.role||'')}${s.role?' · ':''}${PTL[pay.type||'m']} ${money(pay.amt||0)}${wh.on?` · ${fa(wh.hours||8)} ساعت در روز`:''}<br>${s.mobile?'موبایل: '+fa(esc(s.mobile))+' · ':''}پورسانت: ${comTxt(s)}</div></div>
+   <div class="row" style="justify-content:center;gap:14px;margin:14px 0"><button class="btn g s" data-x="prev">›</button><b>${MN[m-1]} ${fa(y)}</b><button class="btn g s" data-x="next">‹</button></div>
+   <div class="card"><div class="sum"><div><span class="mut">حقوق پایه${pay.type==='d'?' ('+fa(r.days)+' روز)':''}</span><b>${money(r.base)}</b></div><div><span class="mut">کسر کمبود ساعت</span><b style="${r.ded?'color:var(--red)':''}">${money(r.ded)}</b></div><div><span class="mut">پورسانت فروش</span><b>${money(r.com)}</b></div><div><span class="mut">هزینه‌های پرسنل</span><b>${money(r.exp)}</b></div><div><span class="mut">جمع این ماه</span><b>${money(r.gross)}</b></div><div><span class="mut">پرداخت‌شده در این ماه</span><b>${money(r.paid)}</b></div>${wh.on?`<div style="grid-column:1/-1"><span class="mut">کمبود ساعت: ${fmtMin(r.short)} · از مرخصی: ${fmtMin(r.lvUsed)}</span></div>`:''}<div style="grid-column:1/-1"><span class="mut">مانده کل حساب</span><b style="font-size:17px;color:var(--${l.bal>0?'red':'green'})">${money(Math.abs(l.bal))} ${l.bal>0?'بدهکاریم':l.bal<0?'بستانکاریم':''}</b></div></div></div>
+   <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${wh.on&&isCur?'<button class="btn g s" data-x="in" style="flex:1">ثبت ورود</button><button class="btn g s" data-x="out" style="flex:1">ثبت خروج</button>':''}${wh.on||pay.type==='d'?'<button class="btn g s" data-x="att" style="flex:1">ثبت حضور</button>':''}<button class="btn g s" data-x="exp" style="flex:1">ثبت هزینه</button><button class="btn s" data-x="pay" style="flex:1">ثبت پرداخت</button></div>
+   ${sec('حضور و غیاب',atts.map(x=>rowc(jfmt(x.date)+' · '+AT[x.type],x.type==='work'?(x.in!=null?fa(tStr(x.in))+' تا '+(x.out!=null?fa(tStr(x.out)):'…')+(x.min!=null?' · '+fmtMin(x.min):''):'')+(x.note?' · '+esc(x.note):''):esc(x.note||''),'','da',x.id)).join(''))}
+   ${sec('پورسانت فروش',cms.map(x=>{const c=DB.con.find(k=>k.id===x.conId);return rowc('قرارداد '+fa(esc(c?c.no:'')),jfmt(x.date)+' · '+esc(cname(c?c.custId:'')),money(x.amt),'','')}).join(''))}
+   ${sec('هزینه‌های انجام‌شده (باید به او برگردد)',exs.map(x=>rowc(esc(x.why||'هزینه'),jfmt(x.date),money(x.amt),'de',x.id)).join(''))}
+   ${sec('پرداخت‌ها',pys.map(x=>rowc(esc(x.kindL||'پرداخت'),jfmt(x.date)+(x.note?' · '+esc(x.note):''),money(x.amt),'dp',x.id,'color:var(--green)')).join(''))}`},H)})}
+function attForm(sid){const s=DB.stf.find(x=>x.id===sid),wh=s.wh||{};
+ const html=`<label class="f">تاریخ</label><input class="in" id="at-d" inputmode="numeric" value="${jInput(todayIso())}"><label class="f">وضعیت</label>${chipsH('at-t',[['work','کار'],['leave','مرخصی (با حقوق)'],['absent','غیبت']],'work')}
+ <div id="at-w" style="display:${wh.on?'':'none'}"><label class="f">ساعت ورود (مثلاً ۰۹:۰۰)</label><input class="in" id="at-i" inputmode="numeric" placeholder="۰۹:۰۰"><label class="f">ساعت خروج (مثلاً ۱۷:۳۰)</label><input class="in" id="at-o" inputmode="numeric" placeholder="۱۷:۳۰"></div>
+ <label class="f">توضیح</label><input class="in" id="at-n"><div class="err" id="at-e"></div>`;
+ openPage('ثبت حضور · '+s.name,html,'<button class="btn" data-a="at-ok">ثبت</button>',el=>{const q=x=>el.querySelector(x);chipPick(q('#at-t'),v=>q('#at-w').style.display=(v==='work'&&wh.on)?'':'none');
+  q('[data-a="at-ok"]').onclick=()=>{const d=parseJ(q('#at-d').value),t=chipVal(el,'#at-t');if(!d)return q('#at-e').textContent='تاریخ نامعتبر است';let i=null,o=null,min=null;
+   if(t==='work'&&wh.on){i=parseT(q('#at-i').value);o=q('#at-o').value.trim()?parseT(q('#at-o').value):null;if(i==null)return q('#at-e').textContent='ساعت ورود نامعتبر است';if(q('#at-o').value.trim()&&o==null)return q('#at-e').textContent='ساعت خروج نامعتبر است';if(o!=null)min=o>=i?o-i:o+1440-i}
+   const ex=DB.att.find(x=>x.sid===sid&&x.date===d),rec={sid,date:d,type:t,in:i,out:o,min,note:q('#at-n').value.trim()};if(ex)Object.assign(ex,rec);else DB.att.push(Object.assign({id:uid()},rec));save();closePage();redrawTop();toast('ثبت شد')}})}
+function expForm(sid){const s=DB.stf.find(x=>x.id===sid);
+ const html=`<div class="mut" style="margin-bottom:6px">هزینه‌ای که ${esc(s.name)} از جیب خودش برای کار پرداخته و باید به او برگردد.</div><label class="f">مبلغ (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="ex-a" inputmode="numeric" data-money><label class="f">علت هزینه <i>*</i></label><input class="in" id="ex-w" placeholder="مثلاً خرید شارژر برای مشتری"><label class="f">تاریخ</label><input class="in" id="ex-d" inputmode="numeric" value="${jInput(todayIso())}"><div class="err" id="ex-e"></div>`;
+ openPage('ثبت هزینه · '+s.name,html,'<button class="btn" data-a="ex-ok">ثبت هزینه</button>',el=>{const q=x=>el.querySelector(x);q('[data-a="ex-ok"]').onclick=()=>{const a=toRial(q('#ex-a').value),w=q('#ex-w').value.trim(),d=parseJ(q('#ex-d').value);if(!a)return q('#ex-e').textContent='مبلغ را وارد کن';if(!w)return q('#ex-e').textContent='علت را بنویس';if(!d)return q('#ex-e').textContent='تاریخ نامعتبر است';DB.sex.push({id:uid(),sid,date:d,amt:a,why:w});save();closePage();redrawTop();toast('هزینه ثبت شد')}})}
+function spyForm(who,wid){const nm=sName(who,wid),ks=who==='s'?[['حقوق','حقوق'],['پورسانت','پورسانت'],['تسویه هزینه','تسویه هزینه'],['علی‌الحساب','علی‌الحساب']]:[['پورسانت','پورسانت'],['علی‌الحساب','علی‌الحساب']];
+ const l=who==='s'?stfLife(DB.stf.find(x=>x.id===wid)):refLife(DB.rfr.find(x=>x.id===wid));
+ const html=`<div class="card"><div class="b">${esc(nm)}</div><div class="mut">مانده حساب: ${money(Math.abs(l.bal))} ${l.bal>0?'(بدهکاریم)':l.bal<0?'(بستانکاریم)':''}</div></div>
+ <label class="f">مبلغ پرداخت (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="sp-a" inputmode="numeric" data-money value="${l.bal>0?moneyN(l.bal):''}"><label class="f">بابت</label>${chipsH('sp-k',ks,ks[0][0])}<label class="f">تاریخ</label><input class="in" id="sp-d" inputmode="numeric" value="${jInput(todayIso())}"><label class="f">توضیح</label><input class="in" id="sp-n"><div class="err" id="sp-e"></div>`;
+ openPage('ثبت پرداخت · '+nm,html,'<button class="btn" data-a="sp-ok">ثبت پرداخت</button>',el=>{const q=x=>el.querySelector(x);chipPick(q('#sp-k'));q('[data-a="sp-ok"]').onclick=()=>{const a=toRial(q('#sp-a').value),d=parseJ(q('#sp-d').value);if(!a)return q('#sp-e').textContent='مبلغ را وارد کن';if(!d)return q('#sp-e').textContent='تاریخ نامعتبر است';DB.spy.push({id:uid(),who,wid,date:d,amt:a,kindL:chipVal(el,'#sp-k'),note:q('#sp-n').value.trim()});save();closePage();redrawTop();toast('پرداخت ثبت شد')}})}
+/* ---- معرف‌ها ---- */
+function refPage(){openPage('معرفین','<div class="stw"></div>','<button class="btn" data-x="new">+ معرف جدید</button>',el=>{
+  wirePage(el,()=>{const L=DB.rfr;let owe=0;const rows=L.map(r=>{const l=refLife(r);owe+=Math.max(0,l.bal);const n=DB.cust.filter(c=>c.refT==='r'&&c.refId===r.id).length;return`<div class="card row" data-x="open" data-id="${r.id}" style="cursor:pointer"><div class="sp"><div class="b">${esc(r.name)}</div><div class="mut" style="font-size:12.5px">${fa(n)} مشتری · ${comTxt(r)}</div></div><div style="text-align:left"><div class="b" style="font-size:13.5px;color:var(--${l.bal>0?'red':'green'})">${money(Math.abs(l.bal))}</div><div class="mut" style="font-size:11.5px">${l.bal>0?'بدهکاریم':'تسویه'}</div></div></div>`}).join('');
+   el.querySelector('.stw').innerHTML=`<div class="card"><div class="sum"><div><span class="mut">معرفین</span><b>${fa(L.length)}</b></div><div><span class="mut">جمع بدهی پورسانت</span><b>${money(owe)}</b></div></div></div><div style="margin-top:12px">${rows||emp('cust','معرفی ثبت نشده','هنگام ثبت مشتری، معرف را انتخاب یا همان‌جا ثبت کن')}</div>`},{new:()=>refForm(),open:id=>refOpen(id)})})}
+function refForm(old,cb){const r=old||{com:{on:true,kind:'amt',v:0,base:'cash'}};
+ const html=`<label class="f">نام معرف <i>*</i></label><input class="in" id="rf-n" value="${esc(r.name||'')}"><label class="f">موبایل</label><input class="in" id="rf-m" inputmode="tel" value="${esc(r.mobile||'')}">
+ <div class="hd3" style="margin-top:14px">پورسانت از هر فروش مشتری‌هایی که معرفی می‌کند</div>${comFields(r.com||{},'rc-')}<label class="f">یادداشت</label><input class="in" id="rf-o" value="${esc(r.note||'')}"><div class="err" id="rf-e"></div>`;
+ openPage(old?'ویرایش معرف':'معرف جدید',html,'<button class="btn" data-a="rf-ok">ذخیره</button>',el=>{const q=x=>el.querySelector(x);comBind(el,'rc-');
+  q('[data-a="rf-ok"]').onclick=()=>{const n=q('#rf-n').value.trim();if(!n)return q('#rf-e').textContent='نام را وارد کن';const c=comRead(el,'rc-');if(!c.v)return q('#rf-e').textContent='مبلغ یا درصد پورسانت را وارد کن';
+   const o={name:n,mobile:norm(q('#rf-m').value),note:q('#rf-o').value.trim(),com:Object.assign({on:true},c)};let x=old;if(old)Object.assign(old,o);else{x=Object.assign({id:uid(),created:new Date().toISOString()},o);DB.rfr.push(x)}
+   save();closePage();redrawTop();if(cb)cb(x);toast('ذخیره شد')}})}
+function refOpen(id){openPage('معرف','<div class="stw"></div>','<button class="btn g" data-x="edit" style="flex:1">ویرایش</button><button class="btn r" data-x="del" style="flex:1">حذف</button>',el=>{const R=()=>DB.rfr.find(x=>x.id===id);
+  wirePage(el,()=>{const r=R();if(!r)return;const l=refLife(r),cms=cmnOf('r',id).sort((a,b)=>a.date<b.date?1:-1),pys=DB.spy.filter(x=>x.who==='r'&&x.wid===id).sort((a,b)=>a.date<b.date?1:-1),cs=DB.cust.filter(c=>c.refT==='r'&&c.refId===id);
+   const rowc=(a,b,c,x,i,col)=>`<div class="card row" ${x?`data-x="${x}" data-id="${i}" style="cursor:pointer"`:''}><div class="sp"><div class="b" style="font-size:14px">${a}</div><div class="mut" style="font-size:12.5px">${b}</div></div><b style="${col||''}">${c}</b></div>`;
+   el.querySelector('.stw').innerHTML=`<div class="card"><div class="b" style="font-size:17px">${esc(r.name)}</div><div class="mut" style="margin-top:4px;line-height:1.9">${r.mobile?'موبایل: '+fa(esc(r.mobile))+'<br>':''}پورسانت: ${comTxt(r)}${r.note?'<br>'+esc(r.note):''}</div></div>
+   <div class="card" style="margin-top:12px"><div class="sum"><div><span class="mut">مشتریان معرفی‌شده</span><b>${fa(cs.length)}</b></div><div><span class="mut">فروش‌ها</span><b>${fa(cms.length)}</b></div><div><span class="mut">جمع پورسانت</span><b>${money(l.gross)}</b></div><div><span class="mut">پرداخت‌شده</span><b>${money(l.paid)}</b></div><div style="grid-column:1/-1"><span class="mut">مانده حساب</span><b style="font-size:17px;color:var(--${l.bal>0?'red':'green'})">${money(Math.abs(l.bal))} ${l.bal>0?'بدهکاریم':''}</b></div></div></div>
+   <button class="btn" data-x="pay" style="width:100%;margin-top:12px">ثبت پرداخت</button>
+   ${cms.length?`<div class="b" style="margin:16px 4px 6px">پورسانت فروش‌ها</div>`+cms.map(x=>{const c=DB.con.find(k=>k.id===x.conId);return rowc('قرارداد '+fa(esc(c?c.no:'')),jfmt(x.date)+' · '+esc(cname(c?c.custId:'')),money(x.amt))}).join(''):''}
+   ${pys.length?`<div class="b" style="margin:16px 4px 6px">پرداخت‌ها</div>`+pys.map(x=>rowc(esc(x.kindL||'پرداخت'),jfmt(x.date)+(x.note?' · '+esc(x.note):''),money(x.amt),'dp',x.id,'color:var(--green)')).join(''):''}`},{
+   edit:()=>refForm(R()),pay:()=>spyForm('r',id),dp:i=>{if(confirm('این پرداخت حذف شود؟')){DB.spy=DB.spy.filter(x=>x.id!==i);save();el._rd()}},
+   del:()=>{const r=R();if(!confirm('معرف «'+r.name+'» و پرداخت‌ها و سابقهٔ پورسانتش حذف شود؟'))return;DB.spy=DB.spy.filter(x=>!(x.who==='r'&&x.wid===id));DB.cmn=DB.cmn.filter(x=>!(x.who==='r'&&x.wid===id));DB.cust.forEach(c=>{if(c.refT==='r'&&c.refId===id){c.refId='';c.refT=''}});DB.rfr=DB.rfr.filter(x=>x.id!==id);save();closePage();redrawTop();toast('حذف شد')}})})}
+/* ---- گزارش ---- */
+function stfReport(ym){let{y,m}=ym||curJ();
+ openPage('گزارش پرسنل و معرفین','<div class="stw"></div>','<button class="btn g" data-x="csv">خروجی Excel</button>',el=>{
+  const calc=()=>{const [d0,d1]=monthRange(y,m),inM=d=>d>=d0&&d<=d1;return{S:stfList().map(s=>({s,r:stfMonth(s,y,m),l:stfLife(s)})),R:DB.rfr.map(r=>({r,l:refLife(r),mc:cmnOf('r',r.id).filter(x=>inM(x.date)).reduce((t,x)=>t+x.amt,0),mp:DB.spy.filter(x=>x.who==='r'&&x.wid===r.id&&inM(x.date)).reduce((t,x)=>t+x.amt,0)}))}};
+  wirePage(el,()=>{const{S,R}=calc(),tg=S.reduce((t,x)=>t+x.r.gross,0),tp=S.reduce((t,x)=>t+x.r.paid,0),tb=S.reduce((t,x)=>t+Math.max(0,x.l.bal),0);
+   el.querySelector('.stw').innerHTML=`<div class="row" style="justify-content:center;gap:14px;margin:4px 0 12px"><button class="btn g s" data-x="prev">›</button><b>${MN[m-1]} ${fa(y)}</b><button class="btn g s" data-x="next">‹</button></div>
+   <div class="card"><div class="sum"><div><span class="mut">جمع حقوق و مطالبات پرسنل</span><b>${money(tg)}</b></div><div><span class="mut">پرداخت‌شده این ماه</span><b>${money(tp)}</b></div><div style="grid-column:1/-1"><span class="mut">جمع بدهی فعلی به پرسنل</span><b>${money(tb)}</b></div></div></div>
+   <div class="b" style="margin:16px 4px 6px">پرسنل</div>${S.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.s.name)}</b><b style="color:var(--${x.l.bal>0?'red':'green'})">${money(Math.abs(x.l.bal))}</b></div><div class="mut" style="font-size:12.5px;line-height:1.9;margin-top:4px">پایه ${money(x.r.base)} · کسر ${money(x.r.ded)} · پورسانت ${money(x.r.com)} · هزینه ${money(x.r.exp)}<br>جمع ${money(x.r.gross)} · پرداخت ${money(x.r.paid)}</div></div>`).join('')||'<div class="mut" style="margin:8px">پرسنلی نیست</div>'}
+   <div class="b" style="margin:16px 4px 6px">معرفین</div>${R.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.r.name)}</b><b style="color:var(--${x.l.bal>0?'red':'green'})">${money(Math.abs(x.l.bal))}</b></div><div class="mut" style="font-size:12.5px;margin-top:4px">پورسانت این ماه ${money(x.mc)} · پرداخت این ماه ${money(x.mp)}</div></div>`).join('')||'<div class="mut" style="margin:8px">معرفی ثبت نشده</div>'}`},{
+   prev:()=>{({y,m}=shiftM(y,m,-1));el._rd()},next:()=>{({y,m}=shiftM(y,m,1));el._rd()},
+   csv:()=>{const{S,R}=calc(),jm=MN[m-1]+' '+y,rows=[['نوع','نام','ماه','حقوق پایه','کسر','پورسانت','هزینه‌ها','جمع ماه','پرداخت ماه','مانده کل']];S.forEach(x=>rows.push(['پرسنل',x.s.name,jm,x.r.base,x.r.ded,x.r.com,x.r.exp,x.r.gross,x.r.paid,x.l.bal]));R.forEach(x=>rows.push(['معرف',x.r.name,jm,0,0,x.mc,0,x.mc,x.mp,x.l.bal]));csvDl('staff-report',rows.map((r,i)=>i?r.map((v,j)=>j>2&&typeof v==='number'?Math.round(unit()==='toman'?v/10:v):v):r))}})})}
+/* ---- انتخاب معرف در فرم مشتری ---- */
+const cRefHtml=c=>`<label class="f">معرف</label><select class="in" id="c-refs">${cRefOpts(c.refId?c.refT+':'+c.refId:(c.ref?'__old':''),c.ref)}</select>`;
+function cRefOpts(sel,old){const o=(v,t)=>`<option value="${v}"${sel===v?' selected':''}>${esc(t)}</option>`;return o('','بدون معرف')+(old?o('__old',old+' (ثبت قدیمی)'):'')+(stfList().length?`<optgroup label="پرسنل">${stfList().map(x=>o('s:'+x.id,x.name)).join('')}</optgroup>`:'')+(DB.rfr.length?`<optgroup label="معرفین">${DB.rfr.map(x=>o('r:'+x.id,x.name)).join('')}</optgroup>`:'')+o('__new','＋ ثبت معرف جدید…')}
+function cRefBind(el,c){const sl=el.querySelector('#c-refs');if(!sl)return;let last=sl.value;sl.onchange=()=>{if(sl.value!=='__new'){last=sl.value;return}sl.value=last;refForm(null,r=>{sl.innerHTML=cRefOpts('r:'+r.id,'');last=sl.value})}}
+const cRefRead=el=>{const v=(el.querySelector('#c-refs')||{}).value||'';if(v==='__old')return{};if(!v||v==='__new')return{ref:'',refId:'',refT:''};const[t,id]=v.split(':');return{ref:sName(t,id),refId:id,refT:t}};
 function invOpen(id){const i=DB.inv.find(x=>x.id===id);if(!i)return;const t=invStat(i);
  const sts=DB.stl.filter(x=>x.invId===id).sort((a,b)=>b.date>a.date?1:-1);
  const html=`<div class="card"><div class="row"><div class="b sp" style="font-size:17px">${esc(i.name)}</div><span class="pill ${i.self?'':i.kind==='bank'?'grn':'org'}">${invKindL(i)}</span></div>
@@ -2018,6 +2162,8 @@ document.addEventListener('click',e=>{
  else if(k==='mx')mxToggle()
  else if(k==='mo')monthPage(+a.dataset.k)
  else if(k==='inv-panel')invPanel()
+ else if(k==='stf-panel')stfPage()
+ else if(k==='ref-panel')refPage()
  else if(k==='pay-panel')payPanel()
  else if(k==='acct-panel')acctPanel()
  else if(k==='inv-open')invOpen(id)
