@@ -1750,7 +1750,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۴۴</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۴۵</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
@@ -1817,7 +1817,8 @@ const IV_API='https://jsonblob.com/api/jsonBlob';
 const ivFetch=async(u,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{return await fetch(u,Object.assign({signal:c.signal},o))}finally{clearTimeout(t)}};
 const ivHdr={'Content-Type':'application/json','Accept':'application/json'};
 const ivUrl=tok=>location.href.split(/[?#]/)[0]+'?r='+(DB.set.chg||0)+'#iv='+tok;
-const ghTok=()=>{try{return localStorage.getItem('inst_ghtok')||''}catch(e){return''}};
+const ghClean=v=>String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\x21-\x7e]/g,'');
+const ghTok=()=>{try{return ghClean(localStorage.getItem('inst_ghtok'))}catch(e){return''}};
 const ghH=()=>({'Authorization':'Bearer '+ghTok(),'Accept':'application/vnd.github+json','Content-Type':'application/json'});
 const ivErr=e=>{const m=String(e&&e.message||e);return /Failed to fetch|NetworkError|Load failed|abort/i.test(m)?'سرویس در دسترس نیست (احتمالاً فیلتر است یا اینترنت قطع است).':m==='noid'?'سرویس پاسخ نامعتبر داد.':/401|403/.test(m)?'توکن گیت‌هاب نامعتبر است یا مجوز gist ندارد.':'خطای سرویس: '+m};
 async function ivPublish(id){const body=JSON.stringify(ivSnap(id)),sh=DB.set.ivShares||(DB.set.ivShares={});
@@ -1844,7 +1845,7 @@ function ivSharePage(id){const i=DB.inv.find(x=>x.id===id);if(!i)return;
   q('#ivs-pub').onclick=async()=>{if(busy)return;busy=true;draw();try{await ivPublish(id);toast('لینک آماده است')}catch(e){toast(ivErr(e))}busy=false;draw()};
   q('#ivs-off').onclick=async()=>{if(!confirm('لینک کوتاه قطع شود؟ لینک قبلی دیگر کار نمی‌کند.'))return;const b=sh();try{if(b[0]==='g')await ivFetch('https://api.github.com/gists/'+b.slice(1),{method:'DELETE',headers:ghH()});else await ivFetch(IV_API+'/'+b,{method:'DELETE',headers:ivHdr})}catch(e){}delete DB.set.ivShares[id];save();draw();toast('لینک قطع شد')};
   q('#ivs-long').onclick=async()=>{const u=ivUrl(await ivPack(ivSnap(id)));q('#ivs-ll').innerHTML=lbox(u,'l')+`<div class="mut" style="font-size:12px;margin-bottom:8px">${fa(u.length)} نویسه</div>`;q('#ivs-ll').querySelector('[data-cp]').onclick=()=>cp(u);q('#ivs-ll').querySelector('[data-sd]').onclick=()=>sd(u)};
-  q('#ivs-tok').value=ghTok();q('#ivs-toks').onclick=()=>{const v=q('#ivs-tok').value.trim();try{if(v)localStorage.setItem('inst_ghtok',v);else localStorage.removeItem('inst_ghtok')}catch(e){}DB.set.ivShares={};save();draw();toast(v?'توکن ذخیره شد؛ لینک جدید بساز':'توکن حذف شد')};
+  q('#ivs-tok').value=ghTok();q('#ivs-toks').onclick=()=>{const v=ghClean(q('#ivs-tok').value);try{if(v)localStorage.setItem('inst_ghtok',v);else localStorage.removeItem('inst_ghtok')}catch(e){}DB.set.ivShares={};save();draw();toast(v?'توکن ذخیره شد؛ لینک جدید بساز':'توکن حذف شد')};
   draw()})}
 /* صفحهٔ فقط‌خواندنی سرمایه‌گذار */
 const IVV={d:null,box:null,q:'',f:'all',open:{}};
@@ -1947,7 +1948,7 @@ function datePick(inp){const cur=parseJ(inp.value)||todayIso();let[y,m]=isoToJ(c
   else if(b.dataset.x)close()})}
 {let _t;new MutationObserver(()=>{clearTimeout(_t);_t=setTimeout(()=>dateify(document),30)}).observe(document.body,{childList:true,subtree:true})}
 /* ----- ارقام فارسی و Enter برای فیلد بعدی ----- */
-document.addEventListener('input',e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.id==='k-name'||/^(password|file|checkbox|radio|number|date|time|range|color)$/.test(t.type))return;const v=t.value;if(!/[0-9٠-٩]/.test(v))return;
+document.addEventListener('input',e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.id==='k-name'||t.id==='ivs-tok'||/^(password|file|checkbox|radio|number|date|time|range|color)$/.test(t.type))return;const v=t.value;if(!/[0-9٠-٩]/.test(v))return;
  const nv=v.replace(/[0-9]/g,d=>FD[d]).replace(/[٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);if(nv===v)return;const a=t.selectionStart,b=t.selectionEnd;t.value=nv;try{t.setSelectionRange(a,b)}catch(_){}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;if(!t||!/^(INPUT|SELECT)$/.test(t.tagName)||/^(file|checkbox|radio|button|submit)$/.test(t.type)||t.dataset.ac==='1')return;
  const box=t.closest('.pg');if(!box)return;const fs=[...box.querySelectorAll('input:not([type=file]):not([type=checkbox]):not([type=radio]):not([disabled]),select:not([disabled]),textarea:not([disabled])')].filter(x=>x.offsetParent!==null);
