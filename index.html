@@ -465,6 +465,9 @@ html.iv #app,html.iv .undo,html.iv .fab,html.iv .busy{display:none!important}
 .atv.g{color:#12a150}.atv.r{color:#d8283c}
 .atl{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:4px}
 .atl-r{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+@media (min-width:1000px) and (max-height:920px){.railw{top:84px;gap:8px;bottom:10px}.railw .rail{width:50px;padding:6px 0;gap:3px}.railw .rb{width:35px;height:35px}.railw .rb svg{width:19px;height:19px}.railw .r3{margin-top:6px}}
+@media (min-width:1000px) and (max-height:780px){.railw{top:76px;gap:6px}.railw .rail{width:44px;padding:5px 0;gap:2px}.railw .rb{width:31px;height:31px}.railw .rb svg{width:17px;height:17px}.railw .r3{margin-top:4px}}
+@media (min-width:1000px) and (max-height:660px){.railw .rb{width:27px;height:27px}.railw .rb svg{width:15px;height:15px}.railw .rail{width:38px}}
 </style>
 </head>
 <body>
@@ -1769,7 +1772,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۵۱</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۵۲</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
