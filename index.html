@@ -447,12 +447,16 @@ td .dpb{left:4px;width:22px;height:22px}td .dpb svg{width:14px;height:14px}td .d
 #k-color+.acd .aci{direction:rtl;text-align:right}
 html.iv #app,html.iv .undo,html.iv .fab,html.iv .busy{display:none!important}
 .railw .r3{margin-top:16px}
-.sfabw{position:absolute;left:12px;bottom:84px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.sfab{width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(20,30,110,.35);cursor:pointer}
-.sfab svg{width:34px;height:34px}
-.sfabm{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(10,16,50,.25),0 0 0 1px var(--line)}
+.sfabw{position:absolute;left:50%;width:0;bottom:84px;z-index:5}
+.sfab{position:absolute;left:-28px;bottom:0;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(20,30,110,.35);cursor:pointer}
+.sfab svg{width:31px;height:31px}
+.sfab{z-index:2}
+.sfabm{position:absolute;left:-85px;width:170px;box-sizing:border-box;bottom:66px;z-index:1;display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:20px;padding:6px;box-shadow:0 10px 30px rgba(10,16,50,.25),0 0 0 1px var(--line);transform-origin:85px 100%;white-space:nowrap;align-items:stretch}
 .sfabm[hidden]{display:none}
-.sfabm button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer;text-align:right}
+.sfabm.open{animation:sfo .55s both}.sfabm.closing{animation:sfc .32s both}
+@keyframes sfo{0%{transform:translateY(46px) scale(.12,.12);border-radius:50%;opacity:0}30%{opacity:1}55%{transform:translateY(-4px) scale(1.1,.92);border-radius:26px}75%{transform:translateY(1px) scale(.97,1.04)}100%{transform:none;border-radius:20px;opacity:1}}
+@keyframes sfc{0%{transform:none}30%{transform:translateY(-3px) scale(1.04,.97)}100%{transform:translateY(46px) scale(.12,.12);border-radius:50%;opacity:0}}
+.sfabm button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer;text-align:center}
 .sfabm button:hover{background:var(--bg)}
 .atb{margin-top:12px;display:flex;flex-direction:column;gap:12px}
 .atr{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1765,7 +1769,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۴۹</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۵۱</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
@@ -1970,8 +1974,9 @@ function stfOpen(id,ym){const s0=DB.stf.find(x=>x.id===id);if(!s0)return;let{y,m
    att:()=>attForm(id),exp:()=>expForm(id),pay:()=>spyForm('s',id),
    da:i=>{if(confirm('این رکورد حذف شود؟')){DB.att=DB.att.filter(x=>x.id!==i);save();el._rd()}},de:i=>{if(confirm('این هزینه حذف شود؟')){DB.sex=DB.sex.filter(x=>x.id!==i);save();el._rd()}},dp:i=>{if(confirm('این پرداخت حذف شود؟')){DB.spy=DB.spy.filter(x=>x.id!==i);save();el._rd()}}};
   el.insertAdjacentHTML('beforeend','<div class="sfabw"><div class="sfabm" hidden><button data-x="pay">ثبت پرداخت</button><button data-x="exp">ثبت هزینه</button></div><button class="sfab" data-x="fab" aria-label="ثبت پرداخت و هزینه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button></div>');
-  const posFab=()=>{const f=el.querySelector('.foot > *'),w=el.querySelector('.sfabw');if(!f||!w)return;const er=el.getBoundingClientRect(),fr=f.getBoundingClientRect();w.style.bottom=Math.max(0,er.bottom-fr.top)+'px'};[60,450,900].forEach(t=>setTimeout(posFab,t));window.addEventListener('resize',posFab);
-  H.fab=()=>el.querySelector('.sfabm').toggleAttribute('hidden');const _pay=H.pay,_exp=H.exp;H.pay=()=>{el.querySelector('.sfabm').hidden=true;_pay()};H.exp=()=>{el.querySelector('.sfabm').hidden=true;_exp()};
+  const posFab=()=>{const f=el.querySelector('.foot > *'),w=el.querySelector('.sfabw');if(!f||!w)return;const er=el.getBoundingClientRect(),fr=f.getBoundingClientRect();w.style.bottom=Math.max(0,er.bottom-fr.top-28)+'px'};[60,450,900].forEach(t=>setTimeout(posFab,t));window.addEventListener('resize',posFab);
+  const fm=()=>el.querySelector('.sfabm'),fClose=(now)=>{const m=fm();if(m.hidden||m.classList.contains('closing'))return;if(now){m.hidden=true;m.classList.remove('open');return}m.classList.remove('open');m.classList.add('closing');m.addEventListener('animationend',()=>{m.classList.remove('closing');m.hidden=true},{once:true})};
+  H.fab=()=>{const m=fm();if(m.hidden){m.hidden=false;m.classList.remove('closing');void m.offsetWidth;m.classList.add('open')}else fClose()};const _pay=H.pay,_exp=H.exp;H.pay=()=>{fClose(1);_pay()};H.exp=()=>{fClose(1);_exp()};
   wirePage(el,()=>{const s=S();if(!s)return;const r=stfMonth(s,y,m),l=stfLife(s),[d0,d1]=monthRange(y,m),inM=d=>d>=d0&&d<=d1,wh=s.wh||{},pay=s.pay||{};
    const atts=DB.att.filter(x=>x.sid===id&&inM(x.date)).sort((p,q)=>p.date<q.date?1:-1),cms=cmnOf('s',id).filter(x=>inM(x.date)),exs=DB.sex.filter(x=>x.sid===id&&inM(x.date)),pys=DB.spy.filter(x=>x.who==='s'&&x.wid===id&&inM(x.date)),isCur=y===a.y&&m===a.m,todayW=DB.att.filter(x=>x.sid===id&&x.date===todayI&&x.type==='work'&&x.in!=null),lastW=todayW[todayW.length-1];
    const AT={work:'کار',leave:'مرخصی',absent:'غیبت'},sec=(t,b)=>b?`<div class="b" style="margin:16px 4px 6px">${t}</div>${b}`:'';
