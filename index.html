@@ -739,9 +739,20 @@ const CPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const shebaNorm=v=>{let x=norm(String(v||'')).replace(/[\s\-]/g,'').toUpperCase();if(/^\d{24}$/.test(x))x='IR'+x;return x};
 const shebaOk=x=>/^IR\d{24}$/.test(x)&&(()=>{const r=x.slice(4)+'1827'+x.slice(2,4);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1})();
 const shebaFmt=x=>String(x||'').replace(/(.{4})/g,'$1 ').trim();
-const shebaCard=x=>x?`<div class="card row" style="background:var(--soft)"><div class="sp"><div class="mut" style="font-size:12px">شمارهٔ شبا برای واریز</div><div class="b" dir="ltr" style="text-align:right;font-size:15px;letter-spacing:.4px;margin-top:2px">${esc(shebaFmt(x))}</div></div>${cpi(x)}</div>`:'';
-const shebaIn=(id,v)=>`<label class="f">شمارهٔ شبا (واریز اقساط)</label><input class="in" id="${id}" dir="ltr" autocomplete="off" spellcheck="false" placeholder="IR000000000000000000000000" style="text-align:right" value="${esc(v?shebaFmt(v):'')}">`;
-const shebaChk=v=>{const x=shebaNorm(v);return x&&!shebaOk(x)&&!confirm('شمارهٔ شبا معتبر به نظر نمی‌رسد (باید IR و ۲۴ رقم باشد). با همین مقدار ادامه می‌دهی؟')?null:x};
+const SHT={own:'حساب خودمان',bank:'بانک',person:'شخص'};
+const shebaCard=(x,t,n,edit)=>x?`<div class="card" style="background:var(--soft)"><div class="row"><div class="sp"><div class="mut" style="font-size:12px">شمارهٔ شبا برای واریز${t?' · '+SHT[t]:''}${n?' · به نام '+esc(n):''}</div><div class="b" dir="ltr" style="text-align:right;font-size:15px;letter-spacing:.4px;margin-top:2px">${esc(shebaFmt(x))}</div></div>${cpi(x)}${edit?'<button class="btn g s" data-a="sh-edit" style="margin-right:6px">ویرایش</button>':''}</div></div>`:'';
+const shebaIn=(p,c)=>`<div class="b" style="margin:16px 4px 0">شمارهٔ شبا (واریز اقساط)</div><input class="in" id="${p}-sheba" dir="ltr" autocomplete="off" spellcheck="false" placeholder="IR000000000000000000000000" style="text-align:right;margin-top:6px" value="${esc(c.sheba?shebaFmt(c.sheba):'')}">
+ <label class="f">این شبا متعلق به</label><div class="chips" id="${p}-shebaT">${Object.entries(SHT).map(([k,l])=>`<span class="chip${c.shebaT===k?' on':''}" data-v="${k}">${l}</span>`).join('')}</div>
+ <label class="f" id="${p}-shebaNl">به نام (صاحب حساب)</label><input class="in" id="${p}-shebaN" autocomplete="off" value="${esc(c.shebaN||'')}">`;
+function shebaBind(el,p){const t=el.querySelector('#'+p+'-shebaT'),n=el.querySelector('#'+p+'-shebaN'),l=el.querySelector('#'+p+'-shebaNl');if(!t)return;
+ t.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;t.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));const v=c.dataset.v;l.textContent=v==='bank'?'نام بانک (صاحب حساب)':v==='person'?'به نام چه کسی':'به نام (حساب شرکت)';if(!n.value.trim()&&v==='own')n.value=DB.set.biz||''}}
+function shebaRead(q,p){const x=shebaNorm(q('#'+p+'-sheba').value),T=(q('#'+p+'-shebaT .chip.on')||{dataset:{}}).dataset.v||'',N=q('#'+p+'-shebaN').value.trim();
+ if(!x)return{sheba:'',shebaT:'',shebaN:''};
+ if(!T)return{err:'شبا برای کیست؟ بانک، شخص یا حساب خودمان را انتخاب کن'};if(!N)return{err:'نام صاحب حساب شبا را بنویس'};
+ if(!shebaOk(x)&&!confirm('شمارهٔ شبا معتبر به نظر نمی‌رسد (باید IR و ۲۴ رقم باشد). با همین مقدار ادامه می‌دهی؟'))return{err:'شمارهٔ شبا را اصلاح کن'};
+ return{sheba:x,shebaT:T,shebaN:N}}
+function shebaEdit(c){openPage('شمارهٔ شبا — قرارداد '+fa(c.no),shebaIn('se',c)+'<div class="err" id="se-e"></div>','<button class="btn" data-a="se-ok">ذخیره</button>',el=>{const q=x=>el.querySelector(x);shebaBind(el,'se');
+ q('[data-a="se-ok"]').onclick=()=>{const R=shebaRead(q,'se');if(R.err)return q('#se-e').textContent=R.err;c.sheba=R.sheba;c.shebaT=R.shebaT;c.shebaN=R.shebaN;save();closePage();conOpen0Reopen(c.id);toast('ذخیره شد')}})}
 const cpi=v=>v?`<button class="cpi" data-a="cp" data-v="${esc(String(v))}" aria-label="کپی">${CPI}</button>`:'';
 const amtCopy=r=>String(Math.round(unit()==='toman'?r/10:r));
 const NSK='inst_nseen';
@@ -1049,7 +1060,7 @@ function conForm(custId,tpl){
  <label class="f">فاصلهٔ اقساط</label><div class="chips" id="k-per">${Object.entries(PERIODS).map(([k,v])=>`<span class="chip ${k==='m'?'on':''}" data-v="${k}">${v}</span>`).join('')}</div>
  <div id="k-pnw" style="display:none"><label class="f" id="k-pnl">تعداد روز</label><input class="in" id="k-pn" inputmode="numeric" value="۱۰"></div></div>
  <label class="f">تاریخ شروع (قرارداد)</label><input class="in" id="k-start" value="${jInput(todayIso())}" inputmode="numeric">
- ${shebaIn('k-sheba','')}
+ ${shebaIn('k',{})}
  <label class="f">ضمانت</label><div class="chips" id="k-gar"><span class="chip on" data-v="">بدون ضمانت</span><span class="chip" data-v="check">چک</span><span class="chip" data-v="note">سفته</span><span class="chip" data-v="gold">طلا</span><span class="chip" data-v="other">سایر</span></div><div class="hint" style="margin-top:4px">بعد از ثبت قرارداد، فرم ضمانت انتخاب‌شده باز می‌شود.</div>
  <div id="k-dpw" style="display:none"><div class="row" style="gap:8px"><div class="sp"><label class="f">روش دریافت پیش‌پرداخت / وجه</label><select class="in" id="k-dm2">${METHODS.filter(m=>m!=='چک'&&m!=='سفته').map(m=>`<option>${m}</option>`).join('')}</select></div><div class="sp"><label class="f">حساب شرکت</label><select class="in" id="k-da">${DB.set.accts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div></div></div>
  <div class="err" id="k-err"></div>
@@ -1109,13 +1120,14 @@ function conForm(custId,tpl){
    if(o.count>120)return er('تعداد اقساط زیاد است');
    if(o.sale==='defer'&&!o.dv&&!confirm('سود صفر است. ادامه می‌دهی؟'))return;
    const start=parseJ(q('#k-start').value);if(!start)return er('تاریخ شروع نامعتبر است (مثل ۱۴۰۵/۰۹/۱۵)');
-   const sh=shebaChk(q('#k-sheba').value);if(sh===null)return;er('');
-   const con={id:uid(),sale:S.sale,sheba:sh,custId:cid,item:{type:S.type,name,color:q('#k-color').value.trim(),imei:norm(q('#k-imei').value)},cash:o.cash,down:o.down,pct:o.pct,count:o.count,pt:o.pt,pn:o.pn,start,base:r.base,profit:r.profit,total:r.total};
+   const SH=shebaRead(q,'k');if(SH.err)return er(SH.err);er('');
+   const con={id:uid(),sale:S.sale,sheba:SH.sheba,shebaT:SH.shebaT,shebaN:SH.shebaN,custId:cid,item:{type:S.type,name,color:q('#k-color').value.trim(),imei:norm(q('#k-imei').value)},cash:o.cash,down:o.down,pct:o.pct,count:o.count,pt:o.pt,pn:o.pn,start,base:r.base,profit:r.profit,total:r.total};
    if(S.sale==='inst'){con.method=S.method;con.invId=S.inv;DB.set.lastInv=S.inv;if(S.method==='note')con.first=o.first;con._gk=S.gar}
    if(S.sale==='inst')con.inst=schedule(o,r.total,start);
    else{let due=start;if(S.sale==='defer'){due=S.term?addMonths(start,S.term):parseJ(q('#k-ddate').value);if(!due||due<start)return er('تاریخ سررسید نامعتبر است')}
     con.inst=[{n:1,due,amt:r.total,paid:0}];if(S.sale==='defer'){con.dm=o.dm;con.dv=o.dv;con.pct=o.dm==='pct'?o.dv:0}}
    return con};
+  shebaBind(el,'k');
   q('[data-a="k-next"]').onclick=()=>{const con=build();if(!con)return;if(!one)return tablePage(con);commitCon(con,q('#k-dm2').value,q('#k-da').value,1)};
   {const tb=q('[data-a="k-tbl"]');if(tb)tb.onclick=()=>{const con=build();if(con)tablePage(con)}}
   {const hist=[...new Set(DB.con.map(x=>x.item&&x.item.name).filter(Boolean))].reverse().slice(0,60);acBind(q('#k-name'),acPhones(hist),{max:40});acBind(q('#k-color'),acColors,{max:60})}
@@ -1185,7 +1197,7 @@ function conEdit(id){
  <label class="f">نام / مدل کالا <i>*</i></label><input class="in" id="e-name" value="${esc(W.item.name||'')}">
  <div class="row" style="gap:8px"><div class="sp"><label class="f">رنگ</label><input class="in" id="e-color" value="${esc(W.item.color||'')}"></div><div class="sp"><label class="f">IMEI / سریال</label><input class="in" id="e-imei" inputmode="numeric" value="${esc(W.item.imei||'')}"></div></div>
  <label class="f">تاریخ قرارداد</label><input class="in" id="e-start" inputmode="numeric" value="${jInput(W.start)}">
- ${shebaIn('e-sheba',c.sheba)}</div>
+ ${shebaIn('e',c)}</div>
  ${locked?`<div class="card"><div class="b">مبالغ</div><div class="hint" style="margin-top:6px;line-height:1.9">${c.sale!=='inst'?'در فروش '+(c.sale==='cash'?'نقدی':'مدت‌دار')+' فقط مبلغ و سررسید در جدول پایین قابل تغییر است.':'چون برای این قرارداد قسطی پرداخت شده، قیمت و سود ثابت است. می‌توانی مبلغ و تاریخ اقساط پرداخت‌نشده را در جدول زیر تغییر بدهی، یا اقساط تازه به انتها اضافه کنی.'}</div></div>`
  :`<div class="card"><div class="b" style="margin-bottom:2px">محاسبهٔ مجدد</div><div class="hint">با تغییر اعداد و زدن «محاسبه»، جدول اقساط از اول ساخته می‌شود.</div>
  <div class="row" style="gap:8px"><div class="sp"><label class="f">قیمت نقدی (${U})</label><input class="in" id="e-cash" inputmode="numeric" data-money value="${moneyN(W.cash)}"></div><div class="sp"><label class="f">پیش‌پرداخت</label><input class="in" id="e-down" inputmode="numeric" data-money value="${moneyN(W.down)}"></div></div>
@@ -1209,6 +1221,7 @@ function conEdit(id){
    if(!o.cash||!o.count)return er('قیمت نقدی و تعداد اقساط را وارد کن');if(o.down>=o.cash)return er('پیش‌پرداخت باید کمتر از قیمت نقدی باشد');if(o.count>120)return er('تعداد اقساط زیاد است');
    const st=parseJ(q('#e-start').value);if(!st)return er('تاریخ قرارداد نامعتبر است');er('');
    const r=calc(o);Object.assign(W,{cash:o.cash,down:o.down,pct:o.pct,count:o.count,base:r.base,profit:r.profit,total:r.total,inst:schedule(o,r.total,st)});draw();toast('جدول جدید ساخته شد')};
+  shebaBind(el,'e');
   q('[data-a="e-ok"]').onclick=()=>{
    const name=q('#e-name').value.trim();if(!name)return er('نام کالا را وارد کن');
    const st=parseJ(q('#e-start').value);if(!st)return er('تاریخ قرارداد نامعتبر است');
@@ -1216,7 +1229,7 @@ function conEdit(id){
    if(W.inst.some(i=>i.amt<=0))return er('مبلغ هر قسط باید بیشتر از صفر باشد');
    const sum=W.inst.reduce((t,i)=>t+i.amt,0);
    if(sum!==W.total&&!confirm('جمع اقساط '+money(sum)+' است (قبلاً '+money(W.total)+'). مبلغ کل قرارداد به‌روز شود؟'))return;
-   const sh=shebaChk(q('#e-sheba').value);if(sh===null)return;c.sheba=sh;
+   const SH=shebaRead(q,'e');if(SH.err)return er(SH.err);c.sheba=SH.sheba;c.shebaT=SH.shebaT;c.shebaN=SH.shebaN;
    const cid=q('#e-cust').value;
    Object.assign(c.item,{type:W.item.type,name,color:q('#e-color').value.trim(),imei:norm(q('#e-imei').value)});
    c.start=st;c.inst=W.inst;c.total=sum;
@@ -1236,7 +1249,7 @@ function conOpen(id){
  const pays=DB.pay.filter(p=>p.conId===id).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.created<b.created?1:-1));
  const paidAll=pays.filter(p=>!p.void).reduce((a,p)=>a+p.amt,0);
  const kv=(l,v)=>v?`<div class="row" style="padding:4px 0"><span class="mut" style="width:105px">${l}</span><span class="sp">${v}</span></div>`:'';
- const html=shebaCard(c.sheba)+`<div class="card"${c.sheba?' style="margin-top:10px"':''}><div class="row"><div class="b sp" style="font-size:17px">قرارداد ${fa(c.no)}</div><span class="pill ${k}">${s}</span></div>
+ const html=(c.sheba?shebaCard(c.sheba,c.shebaT,c.shebaN,1):(c.sale==='inst'?'<div class="card row"><div class="sp mut">شمارهٔ شبای واریز ثبت نشده</div><button class="btn g s" data-a="sh-edit">افزودن شبا</button></div>':''))+`<div class="card"${(c.sheba||c.sale==='inst')?' style="margin-top:10px"':''}><div class="row"><div class="b sp" style="font-size:17px">قرارداد ${fa(c.no)}</div><span class="pill ${k}">${s}</span></div>
  ${kv('مشتری',esc(cname(c.custId)))}${kv('کالا',esc(c.item.type+' — '+c.item.name))}${kv('رنگ',esc(c.item.color))}${kv('IMEI',fa(esc(c.item.imei||'')))}${kv('تاریخ قرارداد',jlong(c.start))}${c.sale==='inst'?kv('سرمایه‌گذار',esc(invOf(c).name))+kv('روش اقساط',c.method==='note'?'سفته — قسط اول '+money(c.first||0):c.method==='chk'?'چکی':'معمولی'):''}</div>
  <div class="card"><div class="sum"><div><span class="mut">قیمت نقدی</span><b>${money(c.cash)}</b></div><div><span class="mut">پیش‌پرداخت</span><b>${money(c.down)}</b></div><div><span class="mut">مبنا</span><b>${money(c.base)}</b></div><div><span class="mut">سود ${c.sale==='cash'?'':c.sale==='defer'?(c.dm==='pct'?'('+fa(c.dv)+'٪ کل)':'(مبلغ ثابت)'):'('+fa(c.pct)+'٪ ماهانه)'}</span><b>${money(c.profit)}</b></div><div><span class="mut">جمع اقساط</span><b>${money(c.total)}</b></div><div><span class="mut">${c.sale==='inst'||!c.sale?'فاصله':'نوع فروش'}</span><b>${c.sale==='cash'?'نقدی':c.sale==='defer'?'مدت‌دار':PERIODS[c.pt]+(c.pt==='d'||c.pt==='n'?' ('+fa(c.pn)+')':'')}</b></div><div><span class="mut">پرداخت‌شده از اقساط</span><b style="color:var(--grn)">${money(c.total-remain(c))}</b></div><div><span class="mut">مانده اقساط</span><b style="color:${remain(c)?'var(--red)':'var(--grn)'}">${money(remain(c))}</b></div>${fOf(c).length?`<div><span class="mut">جریمهٔ باز</span><b style="color:${fineOpen(c)?'var(--red)':'var(--grn)'}">${money(fineOpen(c))}</b></div>`:''}</div></div>
  <div class="row" style="margin:6px 0 0"><span class="bgc" style="width:100%"><button class="btn g s sp" data-a="inv" data-id="${id}">فاکتور</button><button class="btn g s sp" data-a="ctr" data-id="${id}">متن قرارداد</button></span></div>
@@ -1261,6 +1274,7 @@ function conOpen(id){
    for(const i of dids){try{await idbDel(i)}catch(e){}}
    logRaw('قرارداد باطل‌شدهٔ '+fa(c.no)+' برای همیشه حذف شد');save();closePage();refresh();toast('قرارداد حذف شد')};
   q('[data-a="k-sug"]').onclick=()=>fineSuggest(c.id);
+  {const se=q('[data-a="sh-edit"]');if(se)se.onclick=e=>{e.stopPropagation();shebaEdit(c)}}
   q('[data-a="k-guar"]').onclick=()=>chkForm(c.id);
   q('[data-a="k-batch"]').onclick=()=>chkBatchForm(c.id);
   q('[data-a="k-fadd"]').onclick=()=>fineForm(c.id);
@@ -1289,13 +1303,13 @@ function allocRows(c){const out=[];c.inst.forEach(i=>{if(i.amt-i.paid>0)out.push
 function payForm(conId,presetAmt){
  const c=DB.con.find(x=>x.id===conId);recompute(c);
  let manual=false;
- const html=`<div class="card"><div class="b">${esc(cname(c.custId))} — قرارداد ${fa(c.no)}</div><div class="mut">مانده: ${money(remainAll(c))}${fineOpen(c)?' (شامل جریمه '+money(fineOpen(c))+')':''}</div></div>${c.sheba?'<div style="margin-top:8px">'+shebaCard(c.sheba)+'</div>':''}
+ const html=`<div class="card"><div class="b">${esc(cname(c.custId))} — قرارداد ${fa(c.no)}</div><div class="mut">مانده: ${money(remainAll(c))}${fineOpen(c)?' (شامل جریمه '+money(fineOpen(c))+')':''}</div></div>${c.sheba?'<div style="margin-top:8px">'+shebaCard(c.sheba,c.shebaT,c.shebaN)+'</div>':''}
  <div class="seg" id="p-mode" style="margin-top:12px"><button data-v="sel" class="${presetAmt?'':'on'}">انتخاب قسط</button><button data-v="free" class="${presetAmt?'on':''}">مبلغ دستی</button></div>
  <div class="card" id="p-sel" ${presetAmt?'hidden':''}><div id="p-sl"></div><div class="row" style="margin-top:6px;padding-top:8px;border-top:1px solid var(--line)"><span class="mut sp">جمع پرداخت</span><b id="p-st">۰ ریال</b></div></div>
  <div id="p-free" ${presetAmt?'':'hidden'}><label class="f">مبلغ پرداخت (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="p-amt" inputmode="numeric" data-money value="${presetAmt?moneyN(presetAmt):''}"></div>
  <label class="f">تاریخ</label><input class="in" id="p-date" inputmode="numeric" value="${jInput(todayIso())}">
  <label class="f">روش پرداخت</label><select class="in" id="p-m">${METHODS.map(m=>`<option>${m}</option>`).join('')}</select>
- ${(()=>{const iv=invOf(c);if(iv.self)return'';const bk=iv.kind==='bank',tn=bk?(iv.bank||iv.name):iv.name;return`<label class="f">دریافت‌کنندهٔ پرداخت</label><div class="seg" id="p-dest"><button data-v="co" class="on">به حساب شرکت</button><button data-v="inv">مستقیم به ${bk?'بانک':'سرمایه‌گذار'} (${esc(tn)})</button></div><div id="p-dbw" hidden><label class="f">${bk?'نام بانک':'نام سرمایه‌گذار'}</label><input class="in" id="p-dbank" value="${esc(tn)}"></div><div class="mut" id="p-dh" style="margin-bottom:6px">پرداخت به حساب شرکت، بعداً باید با ${esc(iv.name)} تسویه شود.</div>`})()}
+ ${(()=>{const iv=invOf(c);if(iv.self)return'';const D0=c.shebaT==='own'?'co':c.shebaT==='bank'?'bank':c.shebaT==='person'?'person':(iv.kind==='bank'?'bank':'person');return`<label class="f">دریافت‌کنندهٔ پرداخت</label><div class="seg" id="p-dest"><button data-v="co" class="${D0==='co'?'on':''}">حساب خودمان</button><button data-v="bank" class="${D0==='bank'?'on':''}">مستقیم به بانک</button><button data-v="person" class="${D0==='person'?'on':''}">به شخص (${esc(iv.name)})</button></div><div id="p-shw"></div><div id="p-dbw" hidden><label class="f" id="p-dbl">نام</label><input class="in" id="p-dbank"></div><div class="mut" id="p-dh" style="margin-bottom:6px">پرداخت به حساب خودمان، بعداً باید با ${esc(iv.name)} تسویه شود.</div>`})()}
  <div id="p-acw"><label class="f">حساب بانکی شرکت</label><select class="in" id="p-acct">${DB.set.accts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
  <label class="f">بانک مشتری (اختیاری)</label><div class="row" style="gap:8px"><select class="in sp" id="p-bank"><option value="">نامشخص</option>${BANKS.map(b=>`<option>${b}</option>`).join('')}</select><input class="in c4" id="p-l4" style="width:120px;text-align:center" inputmode="numeric" maxlength="4" placeholder="۴ رقم آخر کارت"></div>
  <label class="f" id="p-refl">شمارهٔ پیگیری</label><input class="in" id="p-ref">
@@ -1327,7 +1341,8 @@ function payForm(conId,presetAmt){
     box.oninput=e=>{const n=e.target.dataset.n;if(!n)return;mal[n]=toRial(e.target.value);ms()}}};
   q('#p-amt').addEventListener('input',e=>{const n=norm(e.target.value).replace(/\D/g,'');e.target.value=n?fa(Number(n).toLocaleString('en-US')):'';mal={};drawAl()});
   q('#p-tg').onclick=()=>{manual=!manual;q('#p-tg').textContent=manual?'خودکار':'دستی';if(manual){const r=autoAlloc(c,amt());mal={};r.alloc.forEach(x=>mal[x.fine?'f'+x.fine:'i'+x.n]=x.amt)}drawAl()};
-  let dest='co';const pd=q('#p-dest');if(pd)pd.onclick=e=>{const b=e.target.closest('button');if(!b)return;dest=b.dataset.v;pd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));q('#p-acw').hidden=dest==='inv';q('#p-dbw').hidden=dest!=='inv';q('#p-dh').hidden=dest==='inv'};
+  let dest='co';const pd=q('#p-dest');const applyD=()=>{const inv=dest!=='co',iv=invOf(c);q('#p-acw').hidden=inv;q('#p-dbw').hidden=!inv;q('#p-dh').hidden=inv;const nm=dest==='bank'?((c.shebaT==='bank'&&c.shebaN)||iv.bank||iv.name):((c.shebaT==='person'&&c.shebaN)||iv.name);if(inv){q('#p-dbl').textContent=dest==='bank'?'نام بانک':'نام شخص / سرمایه‌گذار';q('#p-dbank').value=nm}const T={co:'own',bank:'bank',person:'person'}[dest],w=q('#p-shw');if(w)w.innerHTML=c.sheba&&c.shebaT&&c.shebaT!==T?'<div class="hint" style="color:#b7791f;margin:6px 0">⚠ شبای ثبت‌شدهٔ این قرارداد برای «'+SHT[c.shebaT]+'» است، نه این روش.</div>':''};
+ if(pd){dest=pd.querySelector('.on').dataset.v;applyD();pd.onclick=e=>{const b=e.target.closest('button');if(!b)return;dest=b.dataset.v;pd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applyD()}};
   q('#p-m').onchange=e=>{const m=e.target.value;q('#p-refl').textContent=m==='چک'?'شمارهٔ چک':m==='سفته'?'شمارهٔ سفته':'شمارهٔ پیگیری';q('#p-chk').style.display=(m==='چک'||m==='سفته')?'':'none';if(m==='نقد')q('#p-acct').value='cash'};
   drawAl();
   q('[data-a="p-save"]').onclick=()=>{
@@ -1342,7 +1357,7 @@ function payForm(conId,presetAmt){
     if(sum!==a)return er('جمع تخصیص باید با مبلغ پرداخت برابر باشد')}
    const m=q('#p-m').value,l4=norm(q('#p-l4').value);
    if(l4&&!/^\d{4}$/.test(l4))return er('۴ رقم آخر کارت باید دقیقاً ۴ رقم باشد');
-   const payObj={id:uid(),conId,custId:c.custId,date,amt:a,method:m,acct:dest==='inv'?'inv':q('#p-acct').value,dest,dbank:dest==='inv'&&q('#p-dbank')?q('#p-dbank').value.trim():'',bank:q('#p-bank').value,last4:l4,ref:q('#p-ref').value.trim(),note:q('#p-note').value.trim(),kind:'inst',alloc,sheba:c.sheba||'',created:new Date().toISOString()};
+   const payObj={id:uid(),conId,custId:c.custId,date,amt:a,method:m,acct:dest!=='co'?'inv':q('#p-acct').value,dest:dest==='co'?'co':'inv',dk:dest==='co'?'':dest,dbank:dest!=='co'&&q('#p-dbank')?q('#p-dbank').value.trim():'',bank:q('#p-bank').value,last4:l4,ref:q('#p-ref').value.trim(),note:q('#p-note').value.trim(),kind:'inst',alloc,sheba:c.sheba||'',shebaT:c.shebaT||'',shebaN:c.shebaN||'',created:new Date().toISOString()};
    if(m==='چک'||m==='سفته'){const due=parseJ(q('#p-cdue').value);if(!due)return er('تاریخ سررسید چک نامعتبر است');
     const ck={id:uid(),kind:m==='چک'?'check':'note',role:'pay',conId,custId:c.custId,ns:alloc.filter(x=>!x.fine).map(x=>x.n),no:payObj.ref,amt:a,due,bank:payObj.bank,owner:q('#p-cown').value.trim(),status:'hand',payId:payObj.id,hist:[{st:'hand',date:date}],created:new Date().toISOString()};
     payObj.chkId=ck.id;DB.chk.push(ck)}
@@ -1351,7 +1366,7 @@ function payForm(conId,presetAmt){
 function payOpen(id){
  const p=DB.pay.find(x=>x.id===id);if(!p)return;const c=DB.con.find(x=>x.id===p.conId);
  const kv=(l,v)=>v?`<div class="row" style="padding:5px 0"><span class="mut" style="width:105px">${l}</span><span class="sp">${v}</span></div>`:'';
- const html=`<div class="card"><div class="b" style="font-size:18px">${money(p.amt)} ${p.void?'<span class="pill red">باطل</span>':''}</div>${kv('دریافت‌کننده',esc(payDest(p)))}${kv('مشتری',esc(cname(p.custId)))}${kv('قرارداد',fa(c.no))}${kv('تاریخ',jlong(p.date))}${kv('روش',esc(p.method))}${kv('حساب شرکت',esc(acctName(p.acct)))}${(p.sheba||c.sheba)?kv('شبا واریز','<span dir="ltr" style="display:inline-block">'+esc(shebaFmt(p.sheba||c.sheba))+'</span>'+cpi(p.sheba||c.sheba)):''}${kv('بانک مشتری',esc(p.bank)+(p.last4?' — کارت '+fa(p.last4):''))}${kv('پیگیری',fa(esc(p.ref)))}${kv('توضیح',esc(p.note))}${p.void?kv('ابطال',jfmt(p.voidDate)+' — '+esc(p.voidReason)):''}
+ const html=`<div class="card"><div class="b" style="font-size:18px">${money(p.amt)} ${p.void?'<span class="pill red">باطل</span>':''}</div>${kv('دریافت‌کننده',esc(payDest(p)))}${kv('مشتری',esc(cname(p.custId)))}${kv('قرارداد',fa(c.no))}${kv('تاریخ',jlong(p.date))}${kv('روش',esc(p.method))}${kv('حساب شرکت',esc(acctName(p.acct)))}${(p.sheba||c.sheba)?kv('شبا واریز','<span dir="ltr" style="display:inline-block">'+esc(shebaFmt(p.sheba||c.sheba))+'</span>'+cpi(p.sheba||c.sheba))+kv('شبا متعلق به',esc(SHT[p.shebaT||c.shebaT]||'')+((p.shebaN||c.shebaN)?' — '+esc(p.shebaN||c.shebaN):'')):''}${kv('بانک مشتری',esc(p.bank)+(p.last4?' — کارت '+fa(p.last4):''))}${kv('پیگیری',fa(esc(p.ref)))}${kv('توضیح',esc(p.note))}${p.void?kv('ابطال',jfmt(p.voidDate)+' — '+esc(p.voidReason)):''}
  ${p.alloc&&p.alloc.length?'<div class="b" style="margin-top:10px">تخصیص</div>'+p.alloc.map(a=>`<div class="row" style="padding:3px 0"><span class="sp">${a.fine?'جریمهٔ قسط ':'قسط '}${fa(a.n)}</span><span>${money(a.amt)}</span></div>`).join(''):''}</div>`;
  openPage('پرداخت',html,'<button class="btn g" data-a="sms-p" data-id="'+p.id+'">ارسال رسید</button>'+(p.void?'':'<button class="btn r" data-a="p-void">ابطال پرداخت</button>')+'<button class="btn r" data-a="p-del">حذف کامل</button>',el=>{
   const dl=el.querySelector('[data-a="p-del"]');if(dl)dl.onclick=()=>{if(!confirm('این پرداخت برای همیشه حذف شود و هیچ اثری نماند؟'))return;
@@ -1836,7 +1851,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۵۵</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۵۶</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
@@ -1859,7 +1874,7 @@ const invCons=i=>DB.con.filter(c=>!c.void&&invOf(c).id===i.id);
 const invPays=i=>DB.pay.filter(p=>!p.void&&(c=>c&&invOf(c).id===i.id)(DB.con.find(x=>x.id===p.conId)));
 function invStat(i){const ps=invPays(i),co=ps.filter(p=>p.dest!=='inv').reduce((a,p)=>a+p.amt,0),dr=ps.filter(p=>p.dest==='inv').reduce((a,p)=>a+p.amt,0),st=DB.stl.filter(x=>!x.void&&x.invId===i.id).reduce((a,x)=>a+x.amt,0),cs=invCons(i);
  return{cs,sold:cs.reduce((a,c)=>a+c.total,0),base:cs.reduce((a,c)=>a+(c.base||0),0),profit:cs.reduce((a,c)=>a+(c.profit||0),0),co,dr,st,due:i.self?0:co-st}}
-const payDest=p=>{const c=DB.con.find(x=>x.id===p.conId),i=c?invOf(c):invSelf();return p.dest==='inv'?'مستقیم به '+(i.kind==='bank'?'بانک ':'')+(p.dbank||(i.kind==='bank'?(i.bank||i.name):i.name)):'حساب شرکت'};
+const payDest=p=>{const c=DB.con.find(x=>x.id===p.conId),i=c?invOf(c):invSelf();const bk=p.dk?p.dk==='bank':i.kind==='bank';return p.dest==='inv'?'مستقیم به '+(bk?'بانک ':'')+(p.dbank||(bk?(i.bank||i.name):i.name)):'حساب شرکت'};
 function invForm(old){const i=old||{kind:'bank',meth:'note',first:40000000,cap:700000000,capM:12,rate:null};let kind=i.kind,meth=i.meth;
  const html=`<label class="f">نام سرمایه‌گذار <i>*</i></label><input class="in" id="iv-n" value="${esc(i.name||'')}" placeholder="مثلاً بانک سپه / آقای احمدی">
  ${i.self?'':`<label class="f">نوع</label><div class="chips" id="iv-k"><span class="chip${kind==='bank'?' on':''}" data-v="bank">بانک (سود برای خودمان)</span><span class="chip${kind==='person'?' on':''}" data-v="person">شخص</span></div>`}
