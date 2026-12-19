@@ -771,6 +771,7 @@ function notifList(){const t=todayIso(),L=[],near=DB.set.near||3,cov=new Set();D
    else if(d<=near)L.push(Object.assign({k:'nx:'+c.id+':'+i.n,s:3,c:'',t:'سررسید '+jfmt(i.due)+' — '+cu.name},base))})});
  DB.chk.filter(k=>k.role!=='guar'&&isAct(k)&&daysBetween(t,k.due)<=near).forEach(k=>{const d=daysBetween(t,k.due);
   L.push({k:'ck:'+k.id,s:d<0?0:1,c:d<0?'red':'org',t:(d<0?'چک گذشته — ':d===0?'چک امروز — ':'چک نزدیک سررسید — ')+cname(k.custId),sub:money(k.amt)+' · سررسید '+jfmt(k.due),a:'chk-open',id:k.id})});
+ DB.chk.filter(k=>k.role==='guar'&&k.retDate&&isAct(k)&&daysBetween(t,k.retDate)<=near).forEach(k=>{const d=daysBetween(t,k.retDate);L.push({k:'gr:'+k.id,s:d<0?0:1,c:d<0?'red':'org',t:(d<0?'بازگرداندن چک ضمانت گذشته — ':d===0?'امروز چک ضمانت را برگردان — ':'بازگرداندن چک ضمانت نزدیک است — ')+cname(k.custId),sub:money(k.amt)+' · تاریخ بازگشت '+jfmt(k.retDate),a:'chk-open',id:k.id})});
  stfList().forEach(st=>{const l=stfLife(st);if(l.bal<=0)return;const lastDone=l.done.length&&(st.pay||{}).type!=='d'?l.done[l.done.length-1]:null;
   if(lastDone&&l.paid<l.sal){const d=daysBetween(lastDone.due,t);L.push({k:'sal:'+st.id+':'+lastDone.due,s:d===0?1:0,c:d===0?'org':'red',t:(d===0?'سررسید حقوق امروز — ':'حقوق پرداخت‌نشده — ')+st.name,sub:'مانده '+money(l.bal)+(d>0?' · '+fa(d)+' روز از سررسید گذشته':''),a:'stf-open',id:st.id})}});
  stfList().forEach(st=>{const c=stfLife(st).cur;if(c&&c.left>=1&&c.left<=near)L.push({k:'salnx:'+st.id+':'+c.due,s:c.left===1?2:3,c:'',t:(c.left===1?'فردا سررسید حقوق — ':'سررسید حقوق '+jfmt(c.due)+' — ')+st.name,sub:'حقوق دوره: '+money(c.net),a:'stf-open',id:st.id})});
@@ -1238,7 +1239,7 @@ function conEdit(id){
    Object.assign(c.item,{type:W.item.type,name,color:q('#e-color').value.trim(),imei:norm(q('#e-imei').value)});
    c.start=st;c.inst=W.inst;c.total=sum;
    if(!locked){c.cash=W.cash;c.down=W.down;c.pct=W.pct;c.count=W.count;c.base=W.base}
-   c.profit=c.total-c.base;
+   c.profit=c.total-c.base+(c.xp||0);
    if(!locked){const dp=DB.pay.find(p=>p.conId===c.id&&p.kind==='down'&&!p.void);
     if(c.down>0){if(dp){dp.amt=c.down}else DB.pay.push({id:uid(),conId:c.id,custId:cid,date:st,amt:c.down,method:'نقد',acct:(DB.set.accts[0]||{}).id||'',bank:'',last4:'',ref:'',note:'پیش‌پرداخت',kind:'down',alloc:[],created:new Date().toISOString()})}
     else if(dp)DB.pay=DB.pay.filter(p=>p!==dp)}
@@ -1446,12 +1447,14 @@ function vChk(b){
   if(v==='bounced'){if(!confirm(fa(L.length)+' چک برگشت خورده ثبت شود؟'))return;L.forEach(bounceChk);save();csel=null;refresh();toast('ثبت شد')}});
  $('#cl2').addEventListener('click',e=>{if(!csel)return;const c=e.target.closest('.card[data-id]');if(!c)return;e.stopPropagation();e.preventDefault();const id=c.dataset.id;csel.has(id)?csel.delete(id):csel.add(id);bar()},true);
  $('#cf').onclick=e=>{const c=e.target.closest('button');if(!c)return;cf=cf===c.dataset.v?'':c.dataset.v;$('#cf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===cf));draw();paint()}}
-function bounceChk(k){const c=DB.con.find(x=>x.id===k.conId);setChk(k,'bounced');if(k.payId){const p=DB.pay.find(x=>x.id===k.payId);if(p&&!p.void){p.void=true;p.voidReason='برگشت چک '+(k.no||'');p.voidDate=todayIso();if(c)recompute(c)}}}
+function bounceChk(k){const c=DB.con.find(x=>x.id===k.conId);setChk(k,'bounced');unX(k,c);if(k.payId){const p=DB.pay.find(x=>x.id===k.payId);if(p&&!p.void){p.void=true;p.voidReason='برگشت چک '+(k.no||'');p.voidDate=todayIso();if(c)recompute(c)}}}
 function clearChk(k){const c=DB.con.find(x=>x.id===k.conId);setChk(k,'cleared');
  if(k.role==='pay'&&!k.payId&&c&&k.ns&&k.ns.length){let left=k.amt;const alloc=[];k.ns.forEach(n=>{const i=c.inst.find(x=>x.n===n);if(!i||left<=0)return;const t=Math.min(Math.max(0,i.amt-i.paid),left);if(t>0){alloc.push({n,amt:t});left-=t}});
   const tot=k.amt-left;if(tot>0){const inv=DB.inv.find(x=>x.id===k.invId)||invOf(c),di=inv&&!inv.self,td=todayIso(),pd=k.due<td?k.due:td;
    const pay={id:uid(),conId:c.id,custId:c.custId,date:pd,amt:tot,method:'چک',acct:di?'inv':((DB.set.accts[0]||{}).id||''),dest:di?'inv':'co',dbank:di?(inv.kind==='bank'?(inv.bank||inv.name):inv.name):'',bank:k.bank||'',last4:'',ref:k.no||'',note:'وصول چک',kind:'inst',alloc,chkId:k.id,created:new Date().toISOString()};
-   DB.pay.push(pay);k.payId=pay.id;recompute(c)}}}
+   DB.pay.push(pay);k.payId=pay.id;recompute(c)}}
+ if(k.role==='pay'&&k.xs>0&&!k.xApplied&&c){c.xp=(c.xp||0)+k.xs;c.profit=(c.profit||0)+k.xs;k.xApplied=true}}
+function unX(k,c){if(k.xApplied&&c){c.xp=Math.max(0,(c.xp||0)-k.xs);c.profit=(c.profit||0)-k.xs;k.xApplied=false}}
 function chkActForm(list,type,done){const invs=DB.inv.filter(x=>!x.self);
  if(type==='inv'&&!invs.length){toast('اول یک سرمایه‌گذار ثبت کن');return}
  const html=`<div class="mut" style="margin-bottom:6px">${fa(list.length)} چک · جمع ${money(list.reduce((t,k)=>t+k.amt,0))}</div>${type==='inv'?`<label class="f">سرمایه‌گذار <i>*</i></label><select class="in" id="ca-i">${invs.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select>`:`<label class="f">بانکی که چک‌ها را خوابانده</label><select class="in" id="ca-b"><option value="">نامشخص</option>${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>`}<label class="f">تاریخ</label><input class="in" id="ca-d" inputmode="numeric" value="${jInput(todayIso())}"><div class="err" id="ca-e"></div>`;
@@ -1486,6 +1489,8 @@ function chkForm(conId,old,kind0){
  if(!DB.con.length){toast('اول یک قرارداد بساز');return}
  const o=old||{};
  const html=`<label class="f">قرارداد <i>*</i></label><select class="in" id="h-con" ${conId?'disabled':''}>${DB.con.filter(c=>!c.void).map(c=>`<option value="${c.id}" ${c.id===conId?'selected':''}>${fa(c.no)} — ${esc(cname(c.custId))}</option>`).join('')}</select>
+ ${(old&&old.role!=='pay')||(old&&old.role==='pay')?'':`<label class="f">هدف چک</label><div class="chips" id="h-r"><span class="chip on" data-v="pay">دریافت اقساط</span><span class="chip" data-v="guar">ضمانت</span></div>`}
+ <div id="h-insw" style="display:none"><label class="f">اقساط تحت پوشش این چک <i>*</i></label><div class="chips" id="h-ins"></div><div class="mut" id="h-cs" style="margin-top:6px"></div></div>
  <label class="f">نوع</label><div class="chips" id="h-k">${[['check','چک'],['note','سفته'],['gold','طلا'],['other','سایر']].map(([v,l])=>`<span class="chip${v===(kind0||'check')?' on':''}" data-v="${v}">${l}</span>`).join('')}</div>
  <div id="h-gold" style="display:none"><label class="f">نوع طلا</label><div class="chips" id="h-gf">${['سکه','شمش','زیورآلات','آب‌شده'].map((x,i)=>`<span class="chip${i?'':' on'}" data-v="${x}">${x}</span>`).join('')}</div>
  <div class="row" style="gap:8px"><div class="sp"><label class="f">وزن (گرم)</label><input class="in" id="h-gw" inputmode="decimal"></div><div class="sp"><label class="f">عیار</label><select class="in" id="h-gy"><option>۲۴</option><option>۲۲</option><option selected>۱۸</option><option>۱۴</option><option>۹</option></select></div></div>
@@ -1495,39 +1500,62 @@ function chkForm(conId,old,kind0){
  <label class="f" id="h-al">مبلغ <i>*</i></label><input class="in" id="h-amt" inputmode="numeric" data-money value="${o.amt?moneyN(o.amt):''}">
  <div id="h-dw"><label class="f">تاریخ سررسید <i>*</i></label><input class="in" id="h-due" inputmode="numeric" value="${jInput(todayIso())}"></div>
  <div id="h-bw"><label class="f">بانک</label><select class="in" id="h-bank"><option value="">نامشخص</option>${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
- <label class="f">صاحب حساب / صادرکننده</label><input class="in" id="h-own"></div><label class="f">توضیح</label><input class="in" id="h-note">
- <div class="mut" style="margin-top:8px">${old?'این چک جایگزین چک قبلی می‌شود.':'این مورد «ضمانت» است و جزو مطالبات حساب نمی‌شود.'}</div><div class="err" id="h-err"></div>`;
- openPage(old?'چک جایگزین':'ثبت ضمانت',html,'<button class="btn" data-a="h-ok">ثبت</button>',el=>{
-  const q=x=>el.querySelector(x);let kind=kind0||'check';
+ <label class="f">صاحب حساب / صادرکننده</label><input class="in" id="h-own"></div><div id="h-rw" style="display:none"><label class="f">تاریخ بازگشت به مشتری</label><input class="in" id="h-ret" inputmode="numeric" placeholder="مثلاً ۱۴۰۵/۰۶/۱۰"></div><label class="f">توضیح</label><input class="in" id="h-note">
+ <div class="mut" style="margin-top:8px" id="h-hint">${old?'این چک جایگزین چک قبلی می‌شود.':''}</div><div class="err" id="h-err"></div>`;
+ openPage(old?'چک جایگزین':'ثبت چک / ضمانت',html,'<button class="btn" data-a="h-ok">ثبت</button>',el=>{
+  const q=x=>el.querySelector(x);let kind=kind0||'check';let role=old?old.role:'pay';const sel=new Set();let aT=!!old,dT=false;
+  const curC=()=>DB.con.find(x=>x.id===(conId||q('#h-con').value));
+  const avl=c=>{const cv=new Set();DB.chk.filter(k=>k.conId===c.id&&k.role==='pay'&&!k.payId&&isAct(k)&&(!old||k.id!==old.id)).forEach(k=>(k.ns||[]).forEach(n=>cv.add(n)));return c.inst.filter(i=>i.amt-i.paid>0&&!cv.has(i.n))};
+  const selSum=()=>{const c=curC();return c.inst.filter(i=>sel.has(i.n)).reduce((t,i)=>t+i.amt-i.paid,0)};
+  const oldSum=()=>{const c=curC();return(old.ns||[]).reduce((t,n)=>{const i=c.inst.find(x=>x.n===n);return t+(i?Math.max(0,i.amt-i.paid):0)},0)};
+  const hint=()=>{const h=q('#h-cs');if(!h||role!=='pay'||old)return;const sm=selSum(),a=toRial(q('#h-amt').value)||0;h.innerHTML=sel.size?'جمع اقساط انتخابی '+money(sm)+(a&&a<sm?' <b style="color:#c53030">⛔ مبلغ چک کمتر از اقساط است</b>':a>sm?' <b style="color:#b7791f">⚠ '+money(a-sm)+' بیشتر؛ به سود قرارداد اضافه می‌شود</b>':a?' ✓':''):''};
+  const drawIns=()=>{const c=curC(),av=avl(c);sel.forEach(n=>{if(!av.find(i=>i.n===n))sel.delete(n)});q('#h-ins').innerHTML=av.length?av.map(i=>`<span class="chip${sel.has(i.n)?' on':''}" data-v="${i.n}">قسط ${fa(i.n)} · ${jfmt(i.due)} · ${money(i.amt-i.paid)}</span>`).join(''):'<span class="mut">قسط بدون پوششی باقی نمانده</span>';
+   if(!aT){const sm=selSum();q('#h-amt').value=sm?moneyN(sm):''}
+   if(!dT&&sel.size){const c2=curC(),f=c2.inst.filter(i=>sel.has(i.n))[0];if(f)q('#h-due').value=jInput(f.due)}hint()};
+  const rl=()=>{const p=role==='pay'&&!old;q('#h-insw').style.display=p?'':'none';q('#h-rw').style.display=role==='guar'?'':'none';
+   q('#h-k').querySelectorAll('.chip').forEach(x=>{const g=x.dataset.v==='gold'||x.dataset.v==='other';x.style.display=(role==='pay'&&g)?'none':''});
+   if(role==='pay'&&(kind==='gold'||kind==='other')){kind='check';q('#h-k').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.v==='check'))}
+   q('#h-hint').textContent=old?'این چک جایگزین چک قبلی می‌شود.':role==='guar'?'ضمانت جزو مطالبات حساب نمی‌شود و فقط برای وصول بدهی است.':'مبلغ چک نباید از جمع اقساط انتخابی کمتر باشد.';kv0();if(p)drawIns()};
   const kv0=()=>{const g=kind==='gold',o=kind==='other',ck=kind==='check'||kind==='note';q('#h-gold').style.display=g?'':'none';q('#h-oth').style.display=o?'':'none';q('#h-chq').style.display=ck?'':'none';q('#h-dw').style.display=ck?'':'none';q('#h-bw').style.display=ck?'':'none';q('#h-al').innerHTML=(ck?'مبلغ':'ارزش تخمینی')+' <i>*</i>'};kv0();
   q('#h-gf').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;q('#h-gf').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on')};
   q('#h-k').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;q('#h-k').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');kind=c.dataset.v;kv0()};
   q('#h-amt').addEventListener('input',e=>{const n=norm(e.target.value).replace(/\D/g,'');e.target.value=n?fa(Number(n).toLocaleString('en-US')):''});
   const cid0=conId||q('#h-con').value;q('#h-own').value=cname((DB.con.find(c=>c.id===cid0)||{}).custId);
+  const hr=q('#h-r');if(hr)hr.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;hr.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');role=c.dataset.v;rl()};
+  q('#h-ins').onclick=e=>{const c=e.target.closest('.chip');if(!c||!c.dataset.v)return;const n=+c.dataset.v;sel.has(n)?sel.delete(n):sel.add(n);aT=false;dT=false;drawIns()};
+  q('#h-amt').addEventListener('input',()=>{aT=true;hint()});q('#h-due').addEventListener('input',()=>{dT=true});
+  const hc=q('#h-con');if(hc)hc.onchange=()=>{sel.clear();aT=false;dT=false;q('#h-own').value=cname(curC().custId);if(role==='pay'&&!old)drawIns()};
+  rl();
   q('[data-a="h-ok"]').onclick=()=>{const er=m=>{q('#h-err').textContent=m};
    const cid=conId||q('#h-con').value;const c=DB.con.find(x=>x.id===cid);const amt=toRial(q('#h-amt').value);if(!amt)return er('مبلغ را وارد کن');
    const ckk=kind==='check'||kind==='note';let due=parseJ(q('#h-due').value);if(ckk&&!due)return er('تاریخ سررسید نامعتبر است');
    if(!ckk)due=(c.inst&&c.inst.length?c.inst[c.inst.length-1].due:c.start);
    if(kind==='other'&&!q('#h-ot').value.trim())return er('عنوان ضمانت را وارد کن');
+   let ns=old?old.ns:[],xs=0,ret='';
+   if(role==='pay'){const sm=old?oldSum():selSum();if(!old&&!sel.size)return er('حداقل یک قسط را برای پوشش انتخاب کن');
+    if(!old)ns=[...sel].sort((a,b)=>a-b);
+    if(sm>0){if(amt<sm)return er('مبلغ چک ('+money(amt)+') از جمع اقساط ('+money(sm)+') کمتر است؛ ثبت نمی‌شود');
+     if(amt>sm){if(!confirm(money(amt-sm)+' بیشتر از اقساط است. این مبلغ پس از پاس شدن چک به سود کل قرارداد اضافه می‌شود. ادامه؟'))return;xs=amt-sm}}}
+   else{const rv=q('#h-ret').value.trim();if(rv){ret=parseJ(rv);if(!ret)return er('تاریخ بازگشت نامعتبر است')}}
    const ex=kind==='gold'?{gold:{form:(q('#h-gf .chip.on')||{dataset:{}}).dataset.v,w:norm(q('#h-gw').value),ayar:norm(q('#h-gy').value),loc:q('#h-gl').value.trim()}}:kind==='other'?{title:q('#h-ot').value.trim()}:{};
-   const ck=Object.assign({id:uid(),kind,role:old?old.role:'guar',conId:cid,custId:c.custId,ns:old?old.ns:[],no:norm(q('#h-no').value),amt,due,bank:q('#h-bank').value,owner:q('#h-own').value.trim(),note:q('#h-note').value.trim(),status:'hand',payId:old?old.payId:null,hist:[{st:'hand',date:todayIso()}],created:new Date().toISOString()},ex);
+   const ck=Object.assign({id:uid(),kind,role:old?old.role:role,conId:cid,custId:c.custId,ns,xs,retDate:ret||(old&&old.retDate)||'',no:norm(q('#h-no').value),amt,due,bank:q('#h-bank').value,owner:q('#h-own').value.trim(),note:q('#h-note').value.trim(),status:'hand',payId:old?old.payId:null,hist:[{st:'hand',date:todayIso()}],created:new Date().toISOString()},ex);
    if(old){setChk(old,'replaced');old.replacedBy=ck.id;const p=DB.pay.find(x=>x.id===ck.payId);if(p)p.chkId=ck.id}
    DB.chk.push(ck);save();if(old){closePage();closePage()}else closePage();refresh();chkOpen(ck.id)}})}
 function chkOpen(id){
  const k=DB.chk.find(x=>x.id===id);if(!k)return;const c=DB.con.find(x=>x.id===k.conId);const s=CS[k.status];
  const kv=(l,v)=>v?`<div class="row" style="padding:5px 0"><span class="mut" style="width:105px">${l}</span><span class="sp">${v}</span></div>`:'';
  const html=`<div class="card"><div class="row"><div class="b sp" style="font-size:17px">${KL[k.kind]||'ضمانت'} ${k.no?fa(esc(k.no)):''}</div><span class="pill ${s[1]}">${s[0]}</span></div>
- <div class="b" style="font-size:18px;margin:6px 0">${money(k.amt)}</div>${kv('مشتری',esc(cname(k.custId)))}${kv('قرارداد',fa(c.no))}${(k.kind==='check'||k.kind==='note')?kv('سررسید',jlong(k.due)):''}${k.kind==='gold'&&k.gold?kv('نوع طلا',esc(k.gold.form||''))+kv('وزن',fa(esc(k.gold.w||''))+' گرم')+kv('عیار',fa(esc(k.gold.ayar||'')))+kv('محل نگهداری',esc(k.gold.loc||'')):''}${k.kind==='other'?kv('عنوان',esc(k.title||'')):''}${kv('بانک',esc(k.bank))}${(k.kind==='check'||k.kind==='note')?kv('صاحب حساب',esc(k.owner)):''}${k.invId?kv('نزد سرمایه‌گذار',esc((DB.inv.find(x=>x.id===k.invId)||{}).name||'')):''}${k.lbank?kv('خوابانده در',esc(k.lbank)):''}${kv('نقش',k.role==='guar'?'ضمانت (جزو مطالبات نیست)':'پرداخت قسط'+(k.ns&&k.ns.length?' '+k.ns.map(fa).join('، '):''))}${kv('توضیح',esc(k.note))}</div>
+ <div class="b" style="font-size:18px;margin:6px 0">${money(k.amt)}</div>${kv('مشتری',esc(cname(k.custId)))}${kv('قرارداد',fa(c.no))}${(k.kind==='check'||k.kind==='note')?kv('سررسید',jlong(k.due)):''}${k.kind==='gold'&&k.gold?kv('نوع طلا',esc(k.gold.form||''))+kv('وزن',fa(esc(k.gold.w||''))+' گرم')+kv('عیار',fa(esc(k.gold.ayar||'')))+kv('محل نگهداری',esc(k.gold.loc||'')):''}${k.kind==='other'?kv('عنوان',esc(k.title||'')):''}${kv('بانک',esc(k.bank))}${(k.kind==='check'||k.kind==='note')?kv('صاحب حساب',esc(k.owner)):''}${k.invId?kv('نزد سرمایه‌گذار',esc((DB.inv.find(x=>x.id===k.invId)||{}).name||'')):''}${k.lbank?kv('خوابانده در',esc(k.lbank)):''}${kv('نقش',k.role==='guar'?'ضمانت (جزو مطالبات نیست)':'پرداخت قسط'+(k.ns&&k.ns.length?' '+k.ns.map(fa).join('، '):''))}${k.role==='guar'&&k.retDate?kv('بازگشت به مشتری',jlong(k.retDate)):''}${k.xs?kv('مبلغ مازاد',money(k.xs)+(k.xApplied?' (به سود قرارداد اضافه شد)':' (پس از پاس شدن به سود اضافه می‌شود)')):''}${kv('توضیح',esc(k.note))}</div>
  ${k.hist&&k.hist.length?'<div class="b" style="margin:12px 4px 4px">تاریخچه</div><div class="card">'+k.hist.map(h=>`<div class="row" style="padding:3px 0"><span class="sp">${CS[h.st][0]}</span><span class="mut">${jfmt(h.date)}</span></div>`).join('')+'</div>':''}`;
  const a=isAct(k);
- const foot=a?`${k.status==='hand'&&k.role!=='guar'?'<button class="btn g" data-s="inv">تحویل سرمایه‌گذار</button>':''}${k.status!=='bank'?'<button class="btn g" data-s="bank">در بانک خوابید</button>':''}<button class="btn" data-s="cleared">${k.role==='guar'?'وصول شد':'پاس شد'}</button>`:'';
+ const foot=a?`${k.status==='hand'&&k.role!=='guar'?'<button class="btn g" data-s="inv">تحویل سرمایه‌گذار</button>':''}${k.status!=='bank'?'<button class="btn g" data-s="bank">در بانک خوابید</button>':''}<button class="btn" data-s="cleared">${k.role==='guar'?'وصول بدهی':'پاس شد'}</button>`:'';
  openPage(KL[k.kind]||'ضمانت',html+'<div data-docs="chk:'+k.id+'"></div>'+(a?`<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn r s" data-s="bounced">برگشت خورد</button><button class="btn g s" data-s="returned">پس داده شد</button><button class="btn g s" data-s="replace">جایگزین کردن</button><button class="btn r s" data-s="void">باطل</button></div>`:''),foot,el=>{
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const st=b.dataset.s;
    if(st==='replace'){chkForm(k.conId,k);return}
    if(st==='inv'||st==='bank'){chkActForm([k],st,()=>{closePage();refresh();chkOpen(id)});return}
    if(st==='cleared'){clearChk(k);save();closePage();refresh();toast(k.ns&&k.ns.length?'پاس شد؛ اقساط پرداخت‌شده ثبت شد':'ثبت شد');chkOpen(id);return}
    if(st==='bounced'){if(!confirm('چک برگشت خورد؟'+(k.role==='pay'?' پرداخت مربوط باطل و قسط دوباره باز می‌شود.':'')))return;
-    setChk(k,'bounced');if(k.payId){const p=DB.pay.find(x=>x.id===k.payId);if(p&&!p.void){p.void=true;p.voidReason='برگشت چک '+(k.no||'');p.voidDate=todayIso();recompute(c)}}
+    setChk(k,'bounced');unX(k,c);if(k.payId){const p=DB.pay.find(x=>x.id===k.payId);if(p&&!p.void){p.void=true;p.voidReason='برگشت چک '+(k.no||'');p.voidDate=todayIso();recompute(c)}}
     save();closePage();refresh();if(confirm('برای برگشت چک جریمه ثبت شود؟')){conOpen(c.id);fineForm(c.id)}return}
    if(st==='void'&&!confirm('باطل شود؟'))return;
    setChk(k,st);save();closePage();refresh();chkOpen(id)})})}
@@ -1855,7 +1883,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۶۲</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۶۳</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
