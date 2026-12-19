@@ -7,7 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>اقساط سیب‌لند</title>
-<link rel="manifest" href="manifest.json" id="mfl">
+<script>(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),m=location.hash.match(/^#iv=([A-Za-z0-9_-]{8,})$/),q=/[?&]iv=[A-Za-z0-9_-]{8,}/.test(location.search);
+if(ios&&m)history.replaceState(null,'',location.pathname+'?iv='+m[1]);
+if(ios&&(m||q))return;
+var l=document.createElement('link');l.rel='manifest';l.id='mfl';l.href=(m||q)?'manifest-iv.json':'manifest.json';document.head.appendChild(l)}catch(e){var l2=document.createElement('link');l2.rel='manifest';l2.id='mfl';l2.href='manifest.json';document.head.appendChild(l2)}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1852,7 +1855,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۶۱</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۶۲</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
