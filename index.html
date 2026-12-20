@@ -983,7 +983,13 @@ function custOpen(id){
   el.querySelectorAll('[data-a="new-for"]').forEach(x=>x.onclick=()=>conForm(id));
   el.querySelector('[data-a="c-del"]').onclick=()=>{if(cons.length)return toast('این مشتری قرارداد دارد و حذف نمی‌شود');if(confirm('حذف شود؟')){DB.cust=DB.cust.filter(x=>x.id!==id);save();closePage();refresh()}}})}
 /* ----- قراردادها ----- */
-const TYPES=['گوشی موبایل','لپ‌تاپ','کنسول بازی','تبلت','لوازم جانبی','سایر'];
+const TYPES=['گوشی موبایل','لپ‌تاپ','کنسول بازی','تبلت','لوازم جانبی','طلا','سایر'];
+const GK=[{id:'g18',t:'طلای ۱۸ عیار',m:'raw',gr:'طلا'},{id:'g24',t:'طلای ۲۴ عیار',m:'raw',gr:'طلا'},{id:'cf',t:'تمام سکه بهار آزادی',m:'fix',gr:'سکهٔ تمام و کسری'},{id:'ch',t:'نیم سکه',m:'fix',gr:'سکهٔ تمام و کسری'},{id:'cq',t:'ربع سکه',m:'fix',gr:'سکهٔ تمام و کسری'},{id:'cp',t:'سکه پارسیان',m:'sz',gr:'سکه‌های وزنی'},{id:'cb',t:'سکه بانکی',m:'sz',gr:'سکه‌های وزنی'}];
+const GSZ={g:[0.5,1,2,2.5,5,10],s:[100,200,300,500,750,1000]};
+const gnum=v=>{const n=Number(norm(String(v==null?'':v)).replace(/[٫،]/g,m=>m==='٫'?'.':'').replace(/,/g,''));return isNaN(n)?0:n};
+const gLine=l=>{const K=GK.find(x=>x.id===l.k)||GK[0];let t=K.t;if(K.m==='raw')t+=' '+fa(gnum(l.sz))+' گرم';else if(K.m==='sz')t+=' '+fa(gnum(l.sz))+(l.u==='s'?' سوتی':' گرمی');if(l.q>1)t+=' × '+fa(l.q);return t};
+const gName=a=>a.map(gLine).join('، ');
+const gWeight=a=>a.reduce((t,l)=>{const K=GK.find(x=>x.id===l.k)||{};const z=gnum(l.sz);return t+(K.m==='raw'?z*l.q:K.m==='sz'?(l.u==='s'?z/1000:z)*l.q:0)},0);
 function conStat(c){
  if(c.void)return['باطل','red'];
  const t=todayIso();const open=c.inst.filter(i=>i.paid<i.amt);
@@ -1043,7 +1049,7 @@ const acColors=(toks)=>PH_COL.filter(c=>toks.every(t=>(' '+acN(c[0])).indexOf(' 
 function conForm(custId,tpl){
  const one=isDesk();
  if(!DB.cust.length){toast('اول یک مشتری اضافه کن');return}
- const S={custId:custId||'',type:'گوشی موبایل',count:12,pt:'m',pn:1,sale:'inst',term:1,dm:'pct',method:'std',gar:'',inv:(DB.inv.some(x=>x.id===DB.set.lastInv)?DB.set.lastInv:'self'),dT:0};
+ const S={custId:custId||'',type:'گوشی موبایل',count:12,pt:'m',pn:1,sale:'inst',term:1,dm:'pct',method:'std',gold:[{k:'cp',u:'g',sz:'',q:1}],gar:'',inv:(DB.inv.some(x=>x.id===DB.set.lastInv)?DB.set.lastInv:'self'),dT:0};
  const sel=custId?DB.cust.find(c=>c.id===custId):null;
  const html=`
  <div class="card" id="k-dr" style="display:none"><div class="row"><span class="sp">یک فروش نیمه‌کاره ذخیره شده است.</span><button class="btn s" id="k-dr-y">بازیابی</button><button class="btn g s" id="k-dr-n" style="margin-inline-start:6px">حذف</button></div></div>
@@ -1052,8 +1058,9 @@ function conForm(custId,tpl){
  <div class="row"><select class="in sp" id="k-cust"><option value="">انتخاب کن…</option>${DB.cust.map(c=>`<option value="${c.id}" ${c.id===custId?'selected':''}>${esc(c.name)} — ${fa(c.mobile)}</option>`).join('')}</select><button class="btn g s" id="k-newc">+ جدید</button></div>
  <label class="f">نوع فروش</label><div class="chips" id="k-sale"><span class="chip on" data-v="inst">اقساطی</span><span class="chip" data-v="defer">مدت‌دار (یک سررسید)</span><span class="chip" data-v="cash">نقدی</span></div>
  <label class="f">نوع کالا</label><div class="chips" id="k-types">${TYPES.map(t=>`<span class="chip ${t===S.type?'on':''}" data-v="${t}">${t}</span>`).join('')}</div>
- <label class="f">نام / مدل کالا <i>*</i></label><input class="in" id="k-name" autocomplete="off" placeholder="مثلاً iPhone 15 Pro">
- <div class="row" style="gap:8px"><div class="sp"><label class="f">رنگ</label><input class="in" id="k-color" autocomplete="off"></div><div class="sp" id="k-imw"><label class="f">IMEI / سریال</label><input class="in" id="k-imei" inputmode="numeric"></div></div>
+ <div id="k-std"><label class="f">نام / مدل کالا <i>*</i></label><input class="in" id="k-name" autocomplete="off" placeholder="مثلاً iPhone 15 Pro">
+ <div class="row" style="gap:8px"><div class="sp"><label class="f">رنگ</label><input class="in" id="k-color" autocomplete="off"></div><div class="sp" id="k-imw"><label class="f">IMEI / سریال</label><input class="in" id="k-imei" inputmode="numeric"></div></div></div>
+ <div id="k-gold" style="display:none"><label class="f">اقلام طلا <i>*</i></label><div id="k-gl"></div><button class="btn g s" id="k-ga" type="button" style="margin-top:4px">+ افزودن طلای دیگر</button><div class="mut" id="k-gs" style="margin:8px 4px"></div></div>
  <label class="f">قیمت نقدی (${unit()==='toman'?'تومان':'ریال'}) <i>*</i></label><input class="in" id="k-cash" inputmode="numeric" data-money>
  <div id="g-down"><label class="f">پیش‌پرداخت (اختیاری)</label><input class="in" id="k-down" inputmode="numeric" data-money placeholder="۰"></div>
  <div id="g-def" style="display:none"><label class="f">مهلت پرداخت</label><div class="chips" id="k-term"><span class="chip on" data-v="1">۱ ماه</span><span class="chip" data-v="2">۲ ماه</span><span class="chip" data-v="3">۳ ماه</span><span class="chip" data-v="0">تاریخ دلخواه</span></div>
@@ -1075,7 +1082,16 @@ function conForm(custId,tpl){
   const q=s=>el.querySelector(s);
   const chips=(id,cb)=>q(id).onclick=e=>{const c=e.target.closest('.chip');if(!c)return;q(id).querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');cb(c.dataset.v)};
   const imei=()=>{q('#k-imw').style.display=(S.type==='گوشی موبایل'||S.type==='تبلت'||S.type==='لپ‌تاپ'||S.type==='کنسول بازی')?'':'none'};
-  chips('#k-types',v=>{S.type=v;imei()});imei();
+  const gsum=()=>{const w=gWeight(S.gold);q('#k-gs').innerHTML=S.gold.length?'<b>'+esc(gName(S.gold))+'</b>'+(w>0?'<br>وزن کل (بدون تمام/نیم/ربع سکه): '+fa(+w.toFixed(3))+' گرم':''):''};
+  const gdraw=()=>{q('#k-gl').innerHTML=S.gold.map((l,i)=>{const K=GK.find(x=>x.id===l.k);const grs=[...new Set(GK.map(x=>x.gr))];
+   const sz=K.m==='sz'?`<div class="chips" data-f="u" style="margin-top:8px"><span class="chip ${l.u!=='s'?'on':''}" data-v="g">گرم</span><span class="chip ${l.u==='s'?'on':''}" data-v="s">سوت</span></div><label class="f">${l.u==='s'?'چند سوتی؟':'چند گرمی؟'}</label>`+(l.cu?`<input class="in" data-f="szc" inputmode="decimal" placeholder="${l.u==='s'?'سوت':'گرم'}" value="${esc(String(l.sz))}">`:`<select class="in" data-f="sz"><option value="">انتخاب کن…</option>${GSZ[l.u==='s'?'s':'g'].map(v=>`<option value="${v}" ${gnum(l.sz)===v?'selected':''}>${fa(v)} ${l.u==='s'?'سوتی':'گرمی'}</option>`).join('')}<option value="x">مقدار دیگر…</option></select>`):K.m==='raw'?`<label class="f">وزن (گرم) <i>*</i></label><input class="in" data-f="szc" inputmode="decimal" placeholder="مثلاً ۵٫۲" value="${esc(String(l.sz))}">`:'';
+   return`<div class="card" style="margin-bottom:8px" data-i="${i}"><div class="row" style="gap:6px"><select class="in sp" data-f="k">${grs.map(g=>`<optgroup label="${g}">${GK.filter(x=>x.gr===g).map(x=>`<option value="${x.id}" ${x.id===l.k?'selected':''}>${x.t}</option>`).join('')}</optgroup>`).join('')}</select>${S.gold.length>1?'<button class="btn r s" data-f="del" type="button">حذف</button>':''}</div>${sz}<label class="f">تعداد</label><input class="in" data-f="q" inputmode="numeric" value="${fa(l.q)}"></div>`}).join('');gsum()};
+  const gtog=()=>{const g=S.type==='طلا';q('#k-std').style.display=g?'none':'';q('#k-gold').style.display=g?'':'none';if(g)gdraw()};
+  q('#k-gl').addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.closest('[data-i]').dataset.i,l=S.gold[i];if(f==='k'){const K=GK.find(x=>x.id===t.value);l.k=K.id;l.sz='';l.cu=false;l.u=K.m==='sz'?'g':'';gdraw()}else if(f==='sz'){if(t.value==='x'){l.cu=true;l.sz=''}else l.sz=t.value;gdraw()}});
+  q('#k-gl').addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const l=S.gold[+t.closest('[data-i]').dataset.i];if(f==='szc')l.sz=t.value;else if(f==='q')l.q=Math.max(1,Math.round(gnum(t.value))||1);gsum()});
+  q('#k-gl').addEventListener('click',e=>{const d=e.target.closest('[data-f=del]'),c=e.target.closest('[data-f=u] .chip');if(d){S.gold.splice(+d.closest('[data-i]').dataset.i,1);gdraw()}else if(c){const l=S.gold[+c.closest('[data-i]').dataset.i];l.u=c.dataset.v;l.sz='';l.cu=false;gdraw()}});
+  q('#k-ga').onclick=()=>{S.gold.push({k:'cp',u:'g',sz:'',q:1});gdraw()};
+  chips('#k-types',v=>{S.type=v;imei();gtog()});imei();gtog();
   chips('#k-cnt',v=>{v=+v;q('#k-man').style.display=v?'none':'';S.count=v||+norm(q('#k-mcnt').value)||0;q('#k-pct').value=fa(DB.set.pct[v]);upd()});
   const ivApply=()=>{const i=DB.inv.find(x=>x.id===S.inv)||invSelf();q('#k-inv').value=S.inv;
    {const c=i.cnt||12,ch=q('#k-cnt').querySelector('.chip[data-v="'+c+'"]');q('#k-cnt').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));if(ch){ch.classList.add('on');S.count=c;q('#k-man').style.display='none'}else{q('#k-cnt .chip[data-v="0"]').classList.add('on');q('#k-man').style.display='';q('#k-mcnt').value=fa(c);S.count=c}}
@@ -1119,14 +1135,17 @@ function conForm(custId,tpl){
   const build=()=>{
    const er=m=>{q('#k-err').textContent=m};
    const cid=q('#k-cust').value;if(!cid)return er('مشتری را انتخاب کن');
-   const name=q('#k-name').value.trim();if(!name)return er('نام کالا را وارد کن');
+   let name=q('#k-name').value.trim(),gold=null;
+   if(S.type==='طلا'){const bad=S.gold.findIndex(l=>{const K=GK.find(x=>x.id===l.k);return K.m!=='fix'&&gnum(l.sz)<=0});if(bad>=0)return er('برای قلم '+fa(bad+1)+' طلا اندازه / وزن را مشخص کن');
+    gold=S.gold.map(l=>({k:l.k,u:l.u||'',sz:gnum(l.sz),q:l.q||1}));name=gName(gold)}
+   else if(!name)return er('نام کالا را وارد کن');
    const x=upd();if(!x)return er('قیمت نقدی و تعداد اقساط را وارد کن');
    const{o,r}=x;if(o.down>=o.cash&&o.cash>0)return er('پیش‌پرداخت باید کمتر از قیمت نقدی باشد');
    if(o.count>120)return er('تعداد اقساط زیاد است');
    if(o.sale==='defer'&&!o.dv&&!confirm('سود صفر است. ادامه می‌دهی؟'))return;
    const start=parseJ(q('#k-start').value);if(!start)return er('تاریخ شروع نامعتبر است (مثل ۱۴۰۵/۰۹/۱۵)');
    const SH=shebaRead(q,'k');if(SH.err)return er(SH.err);er('');
-   const con={id:uid(),sale:S.sale,sheba:SH.sheba,shebaT:SH.shebaT,shebaN:SH.shebaN,custId:cid,item:{type:S.type,name,color:q('#k-color').value.trim(),imei:norm(q('#k-imei').value)},cash:o.cash,down:o.down,pct:o.pct,count:o.count,pt:o.pt,pn:o.pn,start,base:r.base,profit:r.profit,total:r.total};
+   const con={id:uid(),sale:S.sale,sheba:SH.sheba,shebaT:SH.shebaT,shebaN:SH.shebaN,custId:cid,item:Object.assign({type:S.type,name,color:gold?'':q('#k-color').value.trim(),imei:gold?'':norm(q('#k-imei').value)},gold?{gold}:{}),cash:o.cash,down:o.down,pct:o.pct,count:o.count,pt:o.pt,pn:o.pn,start,base:r.base,profit:r.profit,total:r.total};
    if(S.sale==='inst'){con.method=S.method;con.invId=S.inv;DB.set.lastInv=S.inv;if(S.method==='note')con.first=o.first;con._gk=S.gar}
    if(S.sale==='inst')con.inst=schedule(o,r.total,start);
    else{let due=start;if(S.sale==='defer'){due=S.term?addMonths(start,S.term):parseJ(q('#k-ddate').value);if(!due||due<start)return er('تاریخ سررسید نامعتبر است')}
@@ -1139,7 +1158,7 @@ function conForm(custId,tpl){
   q('#k-start').addEventListener('input',upd);q('#k-start').addEventListener('change',upd);
   /* قالب از فروش قبلی */
   const applyTpl=t=>{const ch=(id,v)=>{const c=q(id+' .chip[data-v="'+v+'"]');if(c)c.click()};
-   ch('#k-types',t.item.type);q('#k-name').value=t.item.name||'';q('#k-color').value=t.item.color||'';
+   ch('#k-types',t.item.type);if(t.item.gold){S.gold=t.item.gold.map(l=>Object.assign({},l,{cu:false}));gdraw()}q('#k-name').value=t.item.name||'';q('#k-color').value=t.item.color||'';
    if(t.invId&&DB.inv.some(x=>x.id===t.invId)){S.inv=t.invId;ivApply()}
    if(t.sale==='inst'){ch('#k-sale','inst');const std=[6,12,18,24,36].includes(t.count);ch('#k-cnt',std?t.count:0);if(!std){q('#k-mcnt').value=fa(t.count);S.count=t.count}
     if(t.method)ch('#k-meth',t.method);if(t.method==='note'&&t.first)q('#k-first').value=moneyN(t.first);
@@ -1883,7 +1902,7 @@ function vSet(b){
  b.innerHTML=`<div class="hd3">برنامه</div>`+L('inv-panel','','biz','سرمایه‌گذاران',fa(DB.inv.length)+' مورد')+L('stf-panel','','biz','پرسنل',fa(stfList().length)+' نفر')+L('ref-panel','','biz','معرفین',fa(DB.rfr.length)+' نفر')+L('pay-panel','','accts','پرداختی‌ها',fa(DB.pay.filter(p=>!p.void).length)+' پرداخت')+L('acct-panel','','accts','حساب‌های بانکی',fa(DB.set.accts.length)+' حساب')+L('set-app','','biz','نام و لوگوی برنامه',esc(DB.set.appName||'اقساط سیب‌لند'))+L('set-open','look','look','ظاهر و نمایش',SETC.look.sub())+L('set-open','sec','sec','امنیت',SETC.sec.sub())
  +`<div class="hd3">کسب‌وکار</div>`+L('set-biz','','biz','پروفایل و فاکتور',esc(DB.set.biz)+(DB.set.bizPhone?' · '+fa(esc(DB.set.bizPhone)):''))+L('set-open','plans','plans','طرح‌ها و سود',SETC.plans.sub())+L('set-open','pen','pen','جریمه و وضعیت مشتری',SETC.pen.sub())+L('set-open','accts','accts','حساب‌های بانکی',SETC.accts.sub())+L('set-open','sms','sms','پیامک',SETC.sms.sub())
  +`<div class="hd3">داده</div>`+L('set-open','data','data','داده و پشتیبان',SETC.data.sub())+L('set-open','log','data','تاریخچهٔ تغییرات',SETC.log.sub())
- +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۶۳</div>`}
+ +`<div class="hint" style="text-align:center;margin-top:18px">اقساط ${esc(DB.set.biz)} · نسخهٔ ۶۴</div>`}
 function acctForm(){
  const html=`<label class="f">بانک <i>*</i></label><select class="in" id="a-bank">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select>
  <label class="f">نام صاحب حساب</label><input class="in" id="a-own"><label class="f">شمارهٔ کارت یا حساب</label><input class="in" id="a-num" inputmode="numeric">
